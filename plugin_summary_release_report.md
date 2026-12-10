@@ -1,55 +1,55 @@
-# Plugin Summary Report (Based on Latest Release) - Wed Dec 09 2026
+# Plugin Summary Report (Based on Latest Release) - Thu Dec 10 2026
 
 **Filters Applied:**
 - Verified: true
-- Latest Release within 12 months: Tue Dec 09 2025 - Wed Dec 09 2026
+- Latest Release within 12 months: Wed Dec 10 2025 - Thu Dec 10 2026
 - Homebridge 2 Ready: Not ready
 
-**Total Plugins Homebridge 2 Ready:** 468<br>
+**Total Plugins Homebridge 2 Ready:** 467<br>
 **Total Plugins Not Homebridge 2 Ready:** 43
 
 | Name | Owner | Latest Release | npm Downloads (Last Week) | Verified | Homebridge 2 Status |
 | ---- | ----- | -------------- | --------- | -------- | ------------------- |
 | @0x5e/homebridge-tuya-platform | 0x5e | 2026-04-16T15:43:50.241Z | 1048 | true | Not ready |
 | @smarterhomeapp/homebridge-vantage | smarterhomeapp | 2026-11-03T21:29:43.069Z | 31 | true | Not ready |
-| homebridge-adb | dwaan | 2026-10-02T17:35:56.646Z | 250 | true | Not ready |
-| homebridge-bewave-mqtt | rmarobert | 2026-12-04T18:00:47.621Z | 271 | true | Not ready |
-| homebridge-bgh-smartcontrol | craiem | 2026-10-31T16:35:26.815Z | 34 | true | Not ready |
-| homebridge-bigassfans-2 | Joshua Appleman | 2026-10-26T03:57:09.651Z | 181 | true | Not ready |
-| homebridge-clearlight-sauna | Brad Aurisch | 2026-04-13T08:44:28.219Z | 57 | true | Not ready |
-| homebridge-coviva-hager | Tyler Saxton | 2026-11-05T21:18:20.236Z | 155 | true | Not ready |
-| homebridge-davis-2 | Brendan Keyport | 2026-07-29T23:41:38.907Z | 41 | true | Not ready |
-| homebridge-dolphin | nitaybz | 2026-12-03T09:27:31.291Z | 604 | true | Not ready |
-| homebridge-egreat-androidtv | Carlos Gamez | 2026-05-10T02:38:49.285Z | 36 | true | Not ready |
-| homebridge-eltako-minisafe2 | awaescher | 2026-08-04T09:44:37.389Z | 92 | true | Not ready |
-| homebridge-google-nest-sdm | potmat | 2026-10-29T15:58:25.047Z | 313 | true | Not ready |
+| homebridge-adb | dwaan | 2026-10-02T17:35:56.646Z | 243 | true | Not ready |
+| homebridge-bewave-mqtt | rmarobert | 2026-12-04T18:00:47.621Z | 268 | true | Not ready |
+| homebridge-bgh-smartcontrol | craiem | 2026-10-31T16:35:26.815Z | 35 | true | Not ready |
+| homebridge-bigassfans-2 | Joshua Appleman | 2026-10-26T03:57:09.651Z | 180 | true | Not ready |
+| homebridge-clearlight-sauna | Brad Aurisch | 2026-04-13T08:44:28.219Z | 62 | true | Not ready |
+| homebridge-coviva-hager | Tyler Saxton | 2026-11-05T21:18:20.236Z | 157 | true | Not ready |
+| homebridge-davis-2 | Brendan Keyport | 2026-07-29T23:41:38.907Z | 44 | true | Not ready |
+| homebridge-dolphin | nitaybz | 2026-12-03T09:27:31.291Z | 354 | true | Not ready |
+| homebridge-egreat-androidtv | Carlos Gamez | 2026-05-10T02:38:49.285Z | 37 | true | Not ready |
+| homebridge-eltako-minisafe2 | awaescher | 2026-08-04T09:44:37.389Z | 96 | true | Not ready |
+| homebridge-google-nest-sdm | potmat | 2026-10-29T15:58:25.047Z | 305 | true | Not ready |
 | homebridge-lennox | Luke Alonso | 2025-12-21T05:51:34.895Z | 13 | true | Not ready |
-| homebridge-lennox-icomfort-cloud | Luke Zbihlyj | 2026-06-15T19:04:33.436Z | 17 | true | Not ready |
-| homebridge-lg-thinqconnect-ac | cosmo84 | 2026-12-04T20:44:00.498Z | 730 | true | Not ready |
+| homebridge-lennox-icomfort-cloud | Luke Zbihlyj | 2026-06-15T19:04:33.436Z | 19 | true | Not ready |
+| homebridge-lg-thinqconnect-ac | cosmo84 | 2026-12-04T20:44:00.498Z | 565 | true | Not ready |
 | homebridge-lifx-plugin | calvarium | 2026-03-01T21:43:26.088Z | 128 | true | Not ready |
-| homebridge-luftdaten | Rafał Rudecki | 2026-06-28T13:35:26.708Z | 26 | true | Not ready |
-| homebridge-mi-hygrothermograph-hb2 | Nicolas Lehmann | 2026-07-18T19:23:02.131Z | 46 | true | Not ready |
-| homebridge-moodo | Vladislav Landa | 2026-05-08T06:51:23.894Z | 395 | true | Not ready |
-| homebridge-moonraker | rajivsarvepalli | 2026-11-29T20:35:58.433Z | 109 | true | Not ready |
-| homebridge-myplaceiq | Ben Burt | 2026-10-21T23:20:48.867Z | 35 | true | Not ready |
-| homebridge-nanit-pro | GhostOnyx | 2026-11-14T11:35:03.201Z | 109 | true | Not ready |
-| homebridge-netatmo-home-control | barichon21000 | 2026-07-15T18:41:36.881Z | 27 | true | Not ready |
-| homebridge-nuheat2 | Joshua Appleman | 2026-12-02T01:47:57.391Z | 319 | true | Not ready |
-| homebridge-nuvo | Will MacCormack | 2026-05-11T21:12:23.051Z | 135 | true | Not ready |
-| homebridge-openclaw | davidevp | 2026-02-20T04:34:41.560Z | 18 | true | Not ready |
-| homebridge-pentair-cloud | thephd | 2026-05-26T17:05:41.091Z | 89 | true | Not ready |
+| homebridge-luftdaten | Rafał Rudecki | 2026-06-28T13:35:26.708Z | 28 | true | Not ready |
+| homebridge-mi-hygrothermograph-hb2 | Nicolas Lehmann | 2026-07-18T19:23:02.131Z | 50 | true | Not ready |
+| homebridge-moodo | Vladislav Landa | 2026-05-08T06:51:23.894Z | 397 | true | Not ready |
+| homebridge-moonraker | rajivsarvepalli | 2026-11-29T20:35:58.433Z | 84 | true | Not ready |
+| homebridge-myplaceiq | Ben Burt | 2026-10-21T23:20:48.867Z | 34 | true | Not ready |
+| homebridge-nanit-pro | GhostOnyx | 2026-11-14T11:35:03.201Z | 106 | true | Not ready |
+| homebridge-netatmo-home-control | barichon21000 | 2026-07-15T18:41:36.881Z | 28 | true | Not ready |
+| homebridge-nuheat2 | Joshua Appleman | 2026-12-02T01:47:57.391Z | 156 | true | Not ready |
+| homebridge-nuvo | Will MacCormack | 2026-05-11T21:12:23.051Z | 136 | true | Not ready |
+| homebridge-openclaw | davidevp | 2026-02-20T04:34:41.560Z | 19 | true | Not ready |
+| homebridge-pentair-cloud | thephd | 2026-05-26T17:05:41.091Z | 90 | true | Not ready |
 | homebridge-philips-dline-sicp | Thomas Dazy | 2026-01-17T15:37:56.812Z | 28 | true | Not ready |
-| homebridge-pitboss | mudlife318 | 2026-04-15T15:27:25.136Z | 17 | true | Not ready |
-| homebridge-playstation-title-game | Nik_Dev | 2026-10-15T17:40:51.137Z | 40 | true | Not ready |
-| homebridge-powershades | Alex Schmelkin | 2026-01-01T18:31:28.411Z | 31 | true | Not ready |
-| homebridge-sensi | Kitra Drago | 2026-02-02T03:22:23.742Z | 27 | true | Not ready |
-| homebridge-sensorpush | Marwan Alamat | 2025-12-19T02:06:53.146Z | 16 | true | Not ready |
+| homebridge-pitboss | mudlife318 | 2026-04-15T15:27:25.136Z | 18 | true | Not ready |
+| homebridge-playstation-title-game | Nik_Dev | 2026-10-15T17:40:51.137Z | 43 | true | Not ready |
+| homebridge-powershades | Alex Schmelkin | 2026-01-01T18:31:28.411Z | 32 | true | Not ready |
+| homebridge-sensi | Kitra Drago | 2026-02-02T03:22:23.742Z | 26 | true | Not ready |
+| homebridge-sensorpush | Marwan Alamat | 2025-12-19T02:06:53.146Z | 17 | true | Not ready |
 | homebridge-signalk | Christian Wegerhoff | 2026-07-09T15:06:53.955Z | 114 | true | Not ready |
-| homebridge-sleeptracker-bed | Eric Hatch | 2026-02-10T14:57:16.384Z | 25 | true | Not ready |
+| homebridge-sleeptracker-bed | Eric Hatch | 2026-02-10T14:57:16.384Z | 26 | true | Not ready |
 | homebridge-sma-home-manager | Wim Leers | 2026-10-15T11:57:16.251Z | 71 | true | Not ready |
-| homebridge-somneo | zackwag | 2026-12-06T14:59:15.366Z | 385 | true | Not ready |
-| homebridge-sonos-alert | lsapan | 2026-01-08T05:43:48.318Z | 13 | true | Not ready |
-| homebridge-sonos-multiroom | lukas.roegner | 2026-05-08T07:11:03.543Z | 43 | true | Not ready |
-| homebridge-tempo | Christophe Bansart | 2026-12-05T09:22:14.102Z | 275 | true | Not ready |
-| homebridge-trane-nexia | drewan50 | 2026-11-26T00:48:22.119Z | 57 | true | Not ready |
-| homebridge-volvo-xc90 | Codzelerate | 2026-11-15T11:55:11.294Z | 315 | true | Not ready |
+| homebridge-somneo | zackwag | 2026-12-06T14:59:15.366Z | 393 | true | Not ready |
+| homebridge-sonos-alert | lsapan | 2026-01-08T05:43:48.318Z | 14 | true | Not ready |
+| homebridge-sonos-multiroom | lukas.roegner | 2026-05-08T07:11:03.543Z | 46 | true | Not ready |
+| homebridge-tempo | Christophe Bansart | 2026-12-05T09:22:14.102Z | 276 | true | Not ready |
+| homebridge-trane-nexia | drewan50 | 2026-11-26T00:48:22.119Z | 44 | true | Not ready |
+| homebridge-volvo-xc90 | Codzelerate | 2026-11-15T11:55:11.294Z | 316 | true | Not ready |
