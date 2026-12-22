@@ -1,20 +1,20 @@
-# Plugin Summary Report (Based on npm Downloads Last Week) - Mon Dec 21 2026
+# Plugin Summary Report (Based on npm Downloads Last Week) - Tue Dec 22 2026
 
 **Filters Applied:**
 - Verified: true
 - npm Downloads (Last Week) > 20
 - Homebridge 2 Ready: Not ready
 
-**Total Plugins Homebridge 2 Ready:** 546<br>
+**Total Plugins Homebridge 2 Ready:** 547<br>
 **Total Plugins Not Homebridge 2 Ready:** 203
 
 | Name | Owner | Latest Release | npm Downloads (Last Week) | Verified | Homebridge 2 Status |
 | ---- | ----- | -------------- | --------- | -------- | ------------------- |
 | @0x5e/homebridge-tuya-platform | 0x5e | 2026-04-16T15:43:50.241Z | 1043 | true | Not ready |
-| @busse/homebridge-pluggit | undefined | 2022-09-25T11:02:09.802Z | 46 | true | Not ready |
+| @busse/homebridge-pluggit | undefined | 2022-09-25T11:02:09.802Z | 66 | true | Not ready |
 | @hernas/homebridge-panasonic-heat-pump | bhernas, bimusiek | 2024-09-02T08:49:28.264Z | 239 | true | Not ready |
 | @rsauget/homebridge-flexom | Raphaël Sauget | 2022-08-28T12:30:43.472Z | 33 | true | Not ready |
-| @smarterhomeapp/homebridge-vantage | smarterhomeapp | 2026-11-03T21:29:43.069Z | 58 | true | Not ready |
+| @smarterhomeapp/homebridge-vantage | smarterhomeapp | 2026-11-03T21:29:43.069Z | 103 | true | Not ready |
 | @string-bean/homebridge-drayton-wiser | Michael Stringer | 2020-10-19T10:37:44.361Z | 22 | true | Not ready |
 | homebridge-3em-energy-meter | @produdegr | 2022-05-18T15:06:52.167Z | 64 | true | Not ready |
 | homebridge-433-arduino | Normen Hansen | 2020-11-29T13:11:32.687Z | 91 | true | Not ready |

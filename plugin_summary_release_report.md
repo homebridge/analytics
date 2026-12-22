@@ -1,8 +1,8 @@
-# Plugin Summary Report (Based on Latest Release) - Mon Dec 21 2026
+# Plugin Summary Report (Based on Latest Release) - Tue Dec 22 2026
 
 **Filters Applied:**
 - Verified: true
-- Latest Release within 12 months: Sun Dec 21 2025 - Mon Dec 21 2026
+- Latest Release within 12 months: Mon Dec 22 2025 - Tue Dec 22 2026
 - Homebridge 2 Ready: Not ready
 
 **Total Plugins Homebridge 2 Ready:** 491<br>
@@ -11,7 +11,7 @@
 | Name | Owner | Latest Release | npm Downloads (Last Week) | Verified | Homebridge 2 Status |
 | ---- | ----- | -------------- | --------- | -------- | ------------------- |
 | @0x5e/homebridge-tuya-platform | 0x5e | 2026-04-16T15:43:50.241Z | 1043 | true | Not ready |
-| @smarterhomeapp/homebridge-vantage | smarterhomeapp | 2026-11-03T21:29:43.069Z | 58 | true | Not ready |
+| @smarterhomeapp/homebridge-vantage | smarterhomeapp | 2026-11-03T21:29:43.069Z | 103 | true | Not ready |
 | homebridge-adb | dwaan | 2026-10-02T17:35:56.646Z | 585 | true | Not ready |
 | homebridge-bewave-mqtt | rmarobert | 2026-12-04T18:00:47.621Z | 154 | true | Not ready |
 | homebridge-bgh-smartcontrol | craiem | 2026-10-31T16:35:26.815Z | 67 | true | Not ready |
