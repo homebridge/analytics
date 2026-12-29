@@ -1,8 +1,8 @@
-# Plugin Summary Report (Based on Latest Release) - Mon Dec 28 2026
+# Plugin Summary Report (Based on Latest Release) - Tue Dec 29 2026
 
 **Filters Applied:**
 - Verified: true
-- Latest Release within 12 months: Sun Dec 28 2025 - Mon Dec 28 2026
+- Latest Release within 12 months: Mon Dec 29 2025 - Tue Dec 29 2026
 - Homebridge 2 Ready: Not ready
 
 **Total Plugins Homebridge 2 Ready:** 508<br>
