@@ -26,7 +26,7 @@ The site reads its filters and sorting from the query string, and updates the UR
 | `lastUpdated` | Date, `YYYY-MM-DD` | |
 | `lastUpdatedComparison` | `after`, `before` | `after` |
 | `verified` | `true`, `false` | |
-| `homebridge2Compatibility` | `Supported`, `Not ready` | |
+| `homebridge2Compatibility` | `Supported`, `Not ready`, `Moved` | |
 | `transport` | `HAP`, `Matter`, `HAP + Matter` | |
 | `starDataQuality` | `potential-mismatch` | |
 | `sort` | `name`, `description`, `version`, `owner`, `downloads`, `githubStars`, `created`, `lastUpdated`, `homebridge2Compatibility`, `verified`, `transport` | |
@@ -39,6 +39,14 @@ Examples:
 * [Verified plugins](https://developers.homebridge.io/analytics/?verified=true): `?verified=true`
 * [Verified plugins not ready for Homebridge 2, most downloaded first](https://developers.homebridge.io/analytics/?verified=true&homebridge2Compatibility=Not%20ready&sort=downloads&order=desc): `?verified=true&homebridge2Compatibility=Not%20ready&sort=downloads&order=desc`
 * [More than 100 downloads last week, updated since 2026-01-01](https://developers.homebridge.io/analytics/?downloads=100&downloadsComparison=greater&lastUpdated=2026-01-01): `?downloads=100&downloadsComparison=greater&lastUpdated=2026-01-01`
+
+## Homebridge 2 status
+
+* **Supported**: the plugin's `engines.homebridge` names Homebridge 2, with a range starting `^2` or `>=2`.
+* **Moved**: this package does not, but the plugin has moved to a new package, which has its own row. The page links to it below the old name.
+* **Not ready**: neither of the above.
+
+The new names come from [`has-scope-plugins.json`](https://github.com/homebridge/plugins/blob/latest/has-scope-plugins.json) in `homebridge/plugins`.
 
 ## Data collection
 

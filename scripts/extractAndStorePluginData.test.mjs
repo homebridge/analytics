@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { addGithubStars, addMissingVerifiedPlugins, assertDiscoveryComplete, buildCollectionSummary, discoverHomebridgePlugins, extractGithubRepo, getDownloadMetrics, getHomebridgeNamedPackages, getHomebridgePlugins, getNpmLastWeekDownloads, getReleaseDownloads, hasHomebridgePluginKeyword, resolveRepository, searchHomebridgePlugins, selectHomebridgePlugins } from './extractAndStorePluginData.mjs';
+import { addGithubStars, addMissingVerifiedPlugins, addMovedTo, assertDiscoveryComplete, buildCollectionSummary, discoverHomebridgePlugins, extractGithubRepo, getDownloadMetrics, getHomebridgeNamedPackages, getHomebridgePlugins, getMovedPlugins, getNpmLastWeekDownloads, getReleaseDownloads, hasHomebridgePluginKeyword, resolveMovedPlugins, resolveRepository, searchHomebridgePlugins, selectHomebridgePlugins } from './extractAndStorePluginData.mjs';
 import { getPluginTransport } from '../vue-data-analyzer/src/pluginTransports.js';
 
 test('extractGithubRepo supports common npm repository formats', () => {
@@ -383,6 +383,52 @@ test('addMissingVerifiedPlugins appends verified names that discovery did not fi
     ['homebridge-searched', 'homebridge-listed', '@scope/homebridge-missed', '@scope/homebridge-missed'],
   );
   assert.deepEqual(candidates, ['homebridge-listed', '@scope/homebridge-missed']);
+});
+
+test('resolveMovedPlugins follows repeated moves to the current name', () => {
+  const moved = resolveMovedPlugins([
+    { from: 'homebridge-a', to: '@homebridge-plugins/homebridge-a', switch: '1.0.0' },
+    { from: '@homebridge-plugins/homebridge-a', to: '@homebridge-plugins/homebridge-b', switch: '2.0.0' },
+    { from: 'homebridge-c', to: '@homebridge-plugins/homebridge-c', switch: '1.0.0' },
+  ]);
+
+  assert.deepEqual([...moved], [
+    ['homebridge-a', '@homebridge-plugins/homebridge-b'],
+    ['@homebridge-plugins/homebridge-a', '@homebridge-plugins/homebridge-b'],
+    ['homebridge-c', '@homebridge-plugins/homebridge-c'],
+  ]);
+});
+
+test('resolveMovedPlugins ignores loops and incomplete entries', () => {
+  const moved = resolveMovedPlugins([
+    { from: 'homebridge-a', to: 'homebridge-b' },
+    { from: 'homebridge-b', to: 'homebridge-a' },
+    { from: 'homebridge-c' },
+    null,
+  ]);
+
+  assert.equal(moved.size, 0);
+});
+
+test('getMovedPlugins keeps the previous run\'s names when the list cannot be fetched', async () => {
+  const previousPlugins = new Map([
+    ['homebridge-a', { name: 'homebridge-a', movedTo: '@homebridge-plugins/homebridge-a' }],
+    ['homebridge-b', { name: 'homebridge-b' }],
+  ]);
+  const fetchFn = async () => ({ ok: false, status: 503, statusText: 'Service Unavailable' });
+
+  assert.deepEqual([...await getMovedPlugins(previousPlugins, { fetchFn })], [['homebridge-a', '@homebridge-plugins/homebridge-a']]);
+});
+
+test('addMovedTo sets the new name only on plugins that moved', async () => {
+  const fetchFn = async () => ({ ok: true, json: async () => [{ from: 'homebridge-a', to: '@homebridge-plugins/homebridge-a', switch: '1.0.0' }] });
+  const plugins = [{ name: 'homebridge-a' }, { name: '@homebridge-plugins/homebridge-a' }];
+  addMovedTo(plugins, await getMovedPlugins(new Map(), { fetchFn }));
+
+  assert.deepEqual(plugins, [
+    { name: 'homebridge-a', movedTo: '@homebridge-plugins/homebridge-a' },
+    { name: '@homebridge-plugins/homebridge-a' },
+  ]);
 });
 
 test('assertDiscoveryComplete fails when fewer plugins are found than npm reports', () => {

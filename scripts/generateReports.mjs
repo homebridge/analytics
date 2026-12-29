@@ -2,11 +2,7 @@
 
 import fs from 'fs';
 
-// Function to check if the plugin is Homebridge 2 ready
-function isHomebridge2Ready(plugin) {
-  const hbEngines = plugin.engines?.homebridge?.split('||').map((x) => x.trim()) || [];
-  return hbEngines.some((x) => (x.startsWith('^2') || x.startsWith('>=2'))) ? 'Supported' : 'Not ready';
-}
+import { getHomebridge2Status } from '../vue-data-analyzer/src/homebridge2Status.js';
 
 function getWeeklyNpmDownloads(plugin) {
   return Number.isInteger(plugin.npmDownloads) ? plugin.npmDownloads : plugin.downloads;
@@ -24,7 +20,7 @@ function generateReleaseDateReport(data) {
   // Filter plugins based on the conditions: verified, latestRelease within 12 months, and Homebridge 2 Ready
   const filteredPlugins = data.filter(plugin => {
     const releaseDate = new Date(plugin.latestRelease);
-    const hb2Status = isHomebridge2Ready(plugin); // Get Homebridge 2 readiness status
+    const hb2Status = getHomebridge2Status(plugin); // Get Homebridge 2 readiness status
 
     if (!plugin.verified || releaseDate < twelveMonthsAgo) {
       return false;
@@ -33,7 +29,7 @@ function generateReleaseDateReport(data) {
     // Count plugins based on readiness status
     if (hb2Status === 'Supported') {
       hb2ReadyCount++;
-    } else {
+    } else if (hb2Status === 'Not ready') {
       hb2NotReadyCount++;
     }
 
@@ -54,7 +50,7 @@ function generateReleaseDateReport(data) {
 
   // Add the sorted and filtered plugin data to the table
   filteredPlugins.forEach(plugin => {
-    const hb2Status = isHomebridge2Ready(plugin); // Recompute status to show in the table
+    const hb2Status = getHomebridge2Status(plugin); // Recompute status to show in the table
     markdownContent += `| ${plugin.name} | ${plugin.owner} | ${plugin.latestRelease} | ${getWeeklyNpmDownloads(plugin)} | ${plugin.verified} | ${hb2Status} |\n`;
   });
 
@@ -72,7 +68,7 @@ function generateDownloadsReport(data) {
 
   // Filter plugins based on the conditions: verified, more than 20 downloads, and Homebridge 2 Ready
   const filteredPlugins = data.filter(plugin => {
-    const hb2Status = isHomebridge2Ready(plugin); // Get Homebridge 2 readiness status
+    const hb2Status = getHomebridge2Status(plugin); // Get Homebridge 2 readiness status
 
     if (!plugin.verified || getWeeklyNpmDownloads(plugin) <= 20) {
       return false;
@@ -81,7 +77,7 @@ function generateDownloadsReport(data) {
     // Count plugins based on readiness status
     if (hb2Status === 'Supported') {
       hb2ReadyCount++;
-    } else {
+    } else if (hb2Status === 'Not ready') {
       hb2NotReadyCount++;
     }
 
@@ -102,7 +98,7 @@ markdownContent += `**Filters Applied:**\n- Verified: true\n- npm Downloads (Las
 
   // Add the sorted and filtered plugin data to the table
   filteredPlugins.forEach(plugin => {
-    const hb2Status = isHomebridge2Ready(plugin); // Recompute status to show in the table
+    const hb2Status = getHomebridge2Status(plugin); // Recompute status to show in the table
     markdownContent += `| ${plugin.name} | ${plugin.owner} | ${plugin.latestRelease} | ${getWeeklyNpmDownloads(plugin)} | ${plugin.verified} | ${hb2Status} |\n`;
   });
 
@@ -122,7 +118,7 @@ function generateVerifiedReport(data) {
 
   const verifiedPlugins = data.filter(plugin => plugin.verified);
   verifiedPlugins.sort((a, b) => a.name.localeCompare(b.name));
-  const hb2ReadyCount = verifiedPlugins.filter(plugin => isHomebridge2Ready(plugin) === 'Supported').length;
+  const hb2ReadyCount = verifiedPlugins.filter(plugin => getHomebridge2Status(plugin) === 'Supported').length;
 
   // Create the markdown content for verified report
   let markdownContent = `# Verified Plugins - ${currentDate.toDateString()}\n\n`;
@@ -133,7 +129,7 @@ function generateVerifiedReport(data) {
 
   verifiedPlugins.forEach(plugin => {
     const name = `[${plugin.name}](https://www.npmjs.com/package/${plugin.name})`;
-    markdownContent += `| ${name} | ${escapeCell(plugin.description)} | ${escapeCell(plugin.owner)} | ${plugin.latestRelease} | ${getWeeklyNpmDownloads(plugin)} | ${isHomebridge2Ready(plugin)} |\n`;
+    markdownContent += `| ${name} | ${escapeCell(plugin.description)} | ${escapeCell(plugin.owner)} | ${plugin.latestRelease} | ${getWeeklyNpmDownloads(plugin)} | ${getHomebridge2Status(plugin)} |\n`;
   });
 
   // Save the markdown content to a file
