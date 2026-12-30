@@ -338,21 +338,51 @@ export function assertDiscoveryComplete(pluginCount, reportedTotal, pluginLimit 
   }
 }
 
-// Fetch the Homebridge Verified list
-async function getVerifiedPlugins() {
-  const url = 'https://raw.githubusercontent.com/homebridge/plugins/latest/verified-plugins.json';
+const PROGRAM_URL = 'https://raw.githubusercontent.com/homebridge/plugins/latest/certified-program.json';
+
+// The same rule as scripts/certified-list.js in homebridge/plugins: an entry with an `open` list is in the program,
+// and it is certified when nothing is open
+export function readProgram(data) {
+  const entries = data && typeof data === 'object' && !Array.isArray(data) ? Object.entries(data) : [];
+  const program = new Map(entries.map(([name, entry]) => [name, {
+    verified: entry?.verified === true,
+    inProgram: Array.isArray(entry?.open),
+    certified: Array.isArray(entry?.open) && entry.open.length === 0,
+  }]));
+  if (![...program.values()].some(status => status.inProgram)) throw new Error('certified-program.json has no usable entries');
+  return program;
+}
+
+// Names in the program for which `test` is true
+export function programNames(program, test) {
+  return [...program.plugins].filter(([, status]) => test(status)).map(([name]) => name);
+}
+
+// A plugin without a known value gets no fields, so that the page can show "unknown" and not "no"
+export function addProgramStatus(plugins, program) {
+  for (const plugin of plugins) {
+    const status = program.plugins.get(plugin.name) ?? (program.fetched ? { inProgram: false, certified: false } : {});
+    if (typeof status.inProgram === 'boolean') plugin.inProgram = status.inProgram;
+    if (typeof status.certified === 'boolean') plugin.certified = status.certified;
+  }
+}
+
+// Fetch the "Certified by Homebridge" program. All verified plugins are in it too.
+// If it cannot be read, the values from the previous run are kept, so that no plugin loses its status for a day.
+export async function getCertifiedProgram(previousPlugins = new Map(), options = {}) {
+  const fetchFn = options.fetchFn || fetch;
   try {
-    console.log('Fetching Homebridge verified plugins...');
-    const response = await fetch(url);
+    console.log('Fetching the Certified by Homebridge program...');
+    const response = await fetchFn(PROGRAM_URL);
     if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-    const data = await response.json();
-    if (!Array.isArray(data)) throw new Error('verified-plugins.json is not an array');
-    const verifiedPluginNames = data;
-    console.log(`Fetched ${verifiedPluginNames.length} verified plugins`);
-    return verifiedPluginNames;
+    const plugins = readProgram(await response.json());
+    console.log(`Fetched ${plugins.size} plugins in the program`);
+    return { fetched: true, plugins };
   } catch (error) {
-    console.error('Error fetching verified plugins:', error);
-    return [];
+    console.error(`Error fetching the program: ${error.message}`);
+    console.warn('Keeping the certified and verified values from the previous run');
+    const plugins = new Map([...previousPlugins].map(([name, { verified, inProgram, certified }]) => [name, { verified, inProgram, certified }]));
+    return { fetched: false, plugins };
   }
 }
 
@@ -589,6 +619,7 @@ export function buildCollectionSummary(run) {
     plugins = null,
     previousNames = [],
     verifiedListSize = null,
+    programFetched = null,
     startedAt = null,
     pluginLimit = null,
   } = run;
@@ -610,7 +641,7 @@ export function buildCollectionSummary(run) {
     lines.push('| Source | Count |', '| --- | ---: |');
     lines.push(`| npm reported total | ${reportedTotal ?? 'unknown'} |`);
     lines.push(`| npm search (capped at 5,250) | ${searchCount} |`);
-    if (candidateCount !== null) lines.push(`| Extra packages from \`homebridge-*\` listing and verified list | ${candidateCount} |`);
+    if (candidateCount !== null) lines.push(`| Extra packages from \`homebridge-*\` listing and the program | ${candidateCount} |`);
     if (keptCandidates !== null) {
       lines.push(`| Extra packages with \`homebridge-plugin\` keyword | ${keptCandidates} |`);
       lines.push(`| Extra packages dropped (no keyword or fetch error) | ${candidateCount - keptCandidates} |`);
@@ -636,6 +667,8 @@ export function buildCollectionSummary(run) {
   lines.push(`| Package details fetched | ${valid.length} |`);
   lines.push(`| Package detail errors | ${fetchErrors.length} |`);
   lines.push(`| Verified plugins (verified list size) | ${valid.filter(plugin => plugin.verified).length} (${verifiedListSize ?? 'unknown'}) |`);
+  lines.push(`| In the Certified by Homebridge program | ${valid.filter(plugin => plugin.inProgram).length} |`);
+  lines.push(`| Certified | ${valid.filter(plugin => plugin.certified).length} |`);
   lines.push(`| Homebridge 2.0 ready | ${valid.filter(plugin => plugin.homebridge2ready === 'Supported').length} |`);
   lines.push(`| Deprecated | ${valid.filter(plugin => plugin.deprecated).length} |`);
   lines.push(`| npm weekly downloads refreshed this run | ${downloadsRefreshed} |`);
@@ -650,7 +683,7 @@ export function buildCollectionSummary(run) {
 
   const warnings = [];
   if (fetchErrors.length) warnings.push(`${fetchErrors.length} packages could not be fetched: ${formatNameList(fetchErrors)}`);
-  if (verifiedListSize === 0) warnings.push('The Homebridge verified list was empty or could not be fetched; no plugins are marked verified');
+  if (programFetched === false) warnings.push('The Certified by Homebridge program could not be read; the certified and verified values of the previous run were kept');
   if (valid.length && downloadsRefreshed === 0) warnings.push('No npm weekly download counts were refreshed this run');
   if (warnings.length) {
     lines.push('### Warnings ⚠️', '');
@@ -690,11 +723,14 @@ async function extractAndStoreData() {
 async function collectPluginData(previousPlugins, run) {
   const discovery = await discoverHomebridgePlugins();
   const { searchNames, reportedTotal } = discovery;
-  const verifiedPlugins = await getVerifiedPlugins();
+  const program = await getCertifiedProgram(previousPlugins);
+  run.programFetched = program.fetched;
+  const verifiedPlugins = programNames(program, status => status.verified);
   run.verifiedListSize = verifiedPlugins.length;
   const candidateNames = addMissingVerifiedPlugins(searchNames, discovery.candidateNames, verifiedPlugins);
-  Object.assign(run, { searchCount: searchNames.length, candidateCount: candidateNames.length, reportedTotal });
-  const packageNames = [...searchNames, ...candidateNames].slice(0, PLUGIN_LIMIT);
+  const allNames = [...new Set([...searchNames, ...candidateNames, ...programNames(program, status => status.inProgram)])];
+  Object.assign(run, { searchCount: searchNames.length, candidateCount: allNames.length - searchNames.length, reportedTotal });
+  const packageNames = allNames.slice(0, PLUGIN_LIMIT);
   const githubDownloads = await getReleaseDownloads(readPreviousGithubDownloads());
   const npmDownloadData = await getNpmLastWeekDownloads(packageNames, previousPlugins);
 
@@ -705,6 +741,7 @@ async function collectPluginData(previousPlugins, run) {
     )
   );
   const pluginsWithDetails = selectHomebridgePlugins(packageDetails, searchNames);
+  addProgramStatus(pluginsWithDetails, program);
   console.log(`Plugin discovery: kept ${pluginsWithDetails.length} of ${packageDetails.length} packages (npm reported ${reportedTotal})`);
   run.plugins = pluginsWithDetails;
   assertDiscoveryComplete(pluginsWithDetails.length, reportedTotal);
