@@ -56,6 +56,8 @@ export function defaultViewState() {
       created: '',
       lastUpdated: '',
       homebridge2Compatibility: '',
+      inProgram: '',
+      certified: '',
       verified: '',
       transport: '',
     },
