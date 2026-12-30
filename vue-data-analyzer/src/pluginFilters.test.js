@@ -5,8 +5,8 @@ import {
   compareStarDataQuality,
   getWeeklyNpmDownloads,
   matchesNumericFilter,
-  matchesStarDataQualityFilter,
-  matchesTransportFilter,
+  matchesOptionFilter,
+  OPTION_FILTERS,
   defaultViewState,
   viewStateFromQuery,
   viewStateToQuery,
@@ -25,18 +25,29 @@ test('getWeeklyNpmDownloads prefers the uncombined npm metric', () => {
   assert.equal(getWeeklyNpmDownloads({ downloads: 42 }), 42);
 });
 
-test('matchesTransportFilter distinguishes HAP, Matter, and both', () => {
+test('the transport filter shows the plugins of every checked option', () => {
   const hap = { keywords: ['supports-hap'] };
   const matter = { keywords: ['supports-matter'] };
   const both = { keywords: ['supports-hap', 'supports-matter'] };
+  const shown = checked => [hap, matter, both].filter(plugin => matchesOptionFilter(plugin, 'transport', checked));
 
-  assert.equal(matchesTransportFilter(hap, 'HAP'), true);
-  assert.equal(matchesTransportFilter(hap, 'Matter'), false);
-  assert.equal(matchesTransportFilter(matter, 'Matter'), true);
-  assert.equal(matchesTransportFilter(matter, 'HAP + Matter'), false);
-  assert.equal(matchesTransportFilter(both, 'HAP + Matter'), true);
-  assert.equal(matchesTransportFilter(both, 'HAP'), false);
-  assert.equal(matchesTransportFilter(both, ''), true);
+  assert.deepEqual(shown(['HAP']), [hap]);
+  assert.deepEqual(shown(['Matter']), [matter]);
+  assert.deepEqual(shown(['HAP + Matter']), [both]);
+  assert.deepEqual(shown(['Matter', 'HAP + Matter']), [matter, both]);
+  assert.deepEqual(shown(['HAP', 'Matter', 'HAP + Matter']), [hap, matter, both]);
+  assert.deepEqual(shown([]), []);
+});
+
+test('missing data matches no single option, but does show when all options are checked', () => {
+  for (const key of ['inProgram', 'certified', 'verified']) {
+    assert.equal(matchesOptionFilter({ [key]: true }, key, ['true']), true);
+    assert.equal(matchesOptionFilter({ [key]: true }, key, ['false']), false);
+    assert.equal(matchesOptionFilter({ [key]: false }, key, ['false']), true);
+    assert.equal(matchesOptionFilter({}, key, ['true']), false);
+    assert.equal(matchesOptionFilter({}, key, ['false']), false);
+    assert.equal(matchesOptionFilter({}, key, ['true', 'false']), true);
+  }
 });
 
 test('hasPotentialGithubMismatch requires the npm and GitHub names to match', () => {
@@ -71,14 +82,14 @@ test('hasPotentialGithubMismatch allows exact names, including scoped npm packag
   assert.equal(hasPotentialGithubMismatch({ name: 'homebridge-example' }), false);
 });
 
-test('matchesStarDataQualityFilter exposes only potential mismatches when selected', () => {
-  const plugin = {
-    name: 'homebridge-example',
-    githubRepo: 'https://github.com/unrelated/project',
-    githubStars: 100,
-  };
-  assert.equal(matchesStarDataQualityFilter(plugin, ''), true);
-  assert.equal(matchesStarDataQualityFilter(plugin, 'potential-mismatch'), true);
+test('the star data quality filter separates potential mismatches from the other plugins', () => {
+  const mismatch = { name: 'homebridge-example', githubRepo: 'https://github.com/unrelated/project', githubStars: 100 };
+  const other = { name: 'homebridge-example' };
+  const shown = checked => [mismatch, other].filter(plugin => matchesOptionFilter(plugin, 'starDataQuality', checked));
+
+  assert.deepEqual(shown(['potential-mismatch']), [mismatch]);
+  assert.deepEqual(shown(['no-mismatch']), [other]);
+  assert.deepEqual(shown(['potential-mismatch', 'no-mismatch']), [mismatch, other]);
 });
 
 test('compareStarDataQuality places mismatches after matching repositories', () => {
@@ -91,7 +102,7 @@ test('compareStarDataQuality places mismatches after matching repositories', () 
 
 test('viewStateFromQuery reads filters, comparisons and sorting', () => {
   const state = viewStateFromQuery('?verified=true&downloads=100&downloadsComparison=greater&sort=downloads&order=desc&unknown=1');
-  assert.equal(state.filters.verified, 'true');
+  assert.deepEqual(state.filters.verified, ['true']);
   assert.equal(state.filters.downloads, 100);
   assert.equal(state.downloadsComparison, 'greater');
   assert.equal(state.sortKey, 'downloads');
@@ -101,14 +112,14 @@ test('viewStateFromQuery reads filters, comparisons and sorting', () => {
 
 test('the program filters can be linked, and old links with verified=true still work', () => {
   const state = viewStateFromQuery('?inProgram=true&certified=false&sort=certified&order=desc');
-  assert.equal(state.filters.inProgram, 'true');
-  assert.equal(state.filters.certified, 'false');
+  assert.deepEqual(state.filters.inProgram, ['true']);
+  assert.deepEqual(state.filters.certified, ['false']);
   assert.equal(viewStateToQuery(state), 'inProgram=true&certified=false&sort=certified&order=desc');
 
   const old = viewStateFromQuery('?verified=true');
-  assert.equal(old.filters.verified, 'true');
-  assert.equal(old.filters.inProgram, '');
-  assert.equal(old.filters.certified, '');
+  assert.deepEqual(old.filters.verified, ['true']);
+  assert.deepEqual(old.filters.inProgram, ['true', 'false']);
+  assert.deepEqual(old.filters.certified, ['true', 'false']);
   assert.equal(viewStateToQuery(old), 'verified=true');
 });
 
@@ -120,7 +131,7 @@ test('viewStateToQuery omits defaults and round-trips', () => {
   assert.equal(viewStateToQuery(defaultViewState()), '');
 
   const state = defaultViewState();
-  state.filters.verified = 'true';
+  state.filters.verified = ['true'];
   state.filters.githubStars = 50;
   state.githubStarsComparison = 'greater';
   state.sortKey = 'githubStars';
@@ -128,4 +139,34 @@ test('viewStateToQuery omits defaults and round-trips', () => {
   const query = viewStateToQuery(state);
   assert.equal(query, 'githubStars=50&verified=true&githubStarsComparison=greater&sort=githubStars&order=desc');
   assert.deepEqual(viewStateFromQuery(query), state);
+});
+
+test('every option filter starts with all options checked, and stays out of the link', () => {
+  const state = viewStateFromQuery('');
+  for (const [key, { options }] of Object.entries(OPTION_FILTERS)) {
+    assert.deepEqual(state.filters[key], options.map(option => option.value));
+  }
+  assert.equal(viewStateToQuery(state), '');
+});
+
+test('a link keeps several checked options, and also none', () => {
+  const state = defaultViewState();
+  state.filters.transport = ['Matter', 'HAP + Matter'];
+  state.filters.verified = [];
+  const query = viewStateToQuery(state);
+  assert.equal(query, 'verified=none&transport=Matter,HAP+%2B+Matter');
+  assert.deepEqual(viewStateFromQuery(query), state);
+});
+
+test('every link with one option from before still works', () => {
+  for (const [key, { options }] of Object.entries(OPTION_FILTERS)) {
+    for (const { value } of options) {
+      assert.deepEqual(viewStateFromQuery(`?${key}=${encodeURIComponent(value)}`).filters[key], [value]);
+    }
+  }
+});
+
+test('unknown options in a link are ignored', () => {
+  assert.deepEqual(viewStateFromQuery('?transport=Zigbee,Matter').filters.transport, ['Matter']);
+  assert.deepEqual(viewStateFromQuery('?transport=Zigbee').filters.transport, ['HAP', 'Matter', 'HAP + Matter']);
 });

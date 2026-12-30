@@ -47,12 +47,7 @@
         </select>
         <input v-model.number="filters.githubStars" type="number" min="0" step="1" placeholder="Filter by stars" />
       </label>
-      <label :class="{ 'active-filter': filters.starDataQuality }">Star Data Quality:
-        <select v-model="filters.starDataQuality">
-          <option value="">All</option>
-          <option value="potential-mismatch">Potential Repository Mismatch</option>
-        </select>
-      </label>
+      <OptionFilter id="starDataQuality" v-model="filters.starDataQuality" v-bind="optionFilterProps('starDataQuality')" />
       <label :class="{ 'active-filter': filters.created }">Created: 
         <select v-model="createdComparison">
           <option value="after">After</option>
@@ -67,44 +62,7 @@
         </select>
         <input type="date" v-model="filters.lastUpdated" />
       </label>
-      <label :class="{ 'active-filter': filters.homebridge2Compatibility }">Homebridge 2.0 Ready: 
-        <select v-model="filters.homebridge2Compatibility">
-          <option value="">All</option>
-          <option value="Supported">Supported</option>
-          <option value="Not ready">Not Ready</option>
-          <option value="Moved">Moved to a New Package</option>
-        </select>
-      </label>
-      <label :class="{ 'active-filter': filters.inProgram }">In the Program:
-        <select v-model="filters.inProgram">
-          <option value="">All</option>
-          <option value="true">In the Program</option>
-          <option value="false">Not in the Program</option>
-        </select>
-      </label>
-      <label :class="{ 'active-filter': filters.certified }">Certified:
-        <select v-model="filters.certified">
-          <option value="">All</option>
-          <option value="true">Certified</option>
-          <option value="false">Not Certified</option>
-        </select>
-      </label>
-      <label :class="{ 'active-filter': filters.verified }">Verified: 
-        <select v-model="filters.verified">
-          <option value="">All</option>
-          <option value="true">Verified</option>
-          <option value="false">Not Verified</option>
-        </select>
-      </label>
-      <label :class="{ 'active-filter': filters.transport }">Transport:
-        <select v-model="filters.transport">
-          <option value="">All</option>
-          <option value="HAP">HAP</option>
-          <option value="Matter">Matter</option>
-          <option value="HAP + Matter">HAP + Matter</option>
-        </select>
-      </label>
-
+      <OptionFilter v-for="key in ['homebridge2Compatibility', 'inProgram', 'certified', 'verified', 'transport']" :id="key" :key="key" v-model="filters[key]" v-bind="optionFilterProps(key)" />
     </div>
 
     <div class="summary">
@@ -165,17 +123,20 @@ import {
   defaultViewState,
   getWeeklyNpmDownloads,
   hasPotentialGithubMismatch,
+  hasAllOptions,
   matchesNumericFilter,
-  matchesStarDataQualityFilter,
-  matchesTransportFilter,
+  matchesOptionFilter,
+  OPTION_FILTERS,
   viewStateFromQuery,
   viewStateToQuery,
 } from '../pluginFilters.js';
 import { getHomebridge2Status } from '../homebridge2Status.js';
 import { getPluginTransport } from '../pluginTransports.js';
-import { CERTIFICATION, getCertification, matchesBooleanFilter } from '../certification.js';
+import { CERTIFICATION, getCertification } from '../certification.js';
+import OptionFilter from './OptionFilter.vue';
 
 export default {
+  components: { OptionFilter },
   props: {
     plugins: {
       type: Array,
@@ -220,7 +181,6 @@ export default {
           this.filters.githubStars,
           this.githubStarsComparison
         );
-        const starDataQualityCondition = matchesStarDataQualityFilter(plugin, this.filters.starDataQuality);
 
         const createdValid = this.filters.created && this.filters.created !== "";
         const createdCondition = createdValid ?
@@ -232,13 +192,8 @@ export default {
           (this.lastUpdatedComparison === 'after' ? new Date(plugin.lastUpdated) > new Date(this.filters.lastUpdated) :
           this.lastUpdatedComparison === 'before' ? new Date(plugin.lastUpdated) < new Date(this.filters.lastUpdated) : true) : true;
 
-        const compatibilityCondition = this.filters.homebridge2Compatibility === "" || 
-          (this.getHomebridge2Status(plugin) === this.filters.homebridge2Compatibility);
-
-        const verifiedCondition = this.filters.verified === "" || (plugin.verified === (this.filters.verified === "true"));
-        const inProgramCondition = matchesBooleanFilter(plugin.inProgram, this.filters.inProgram);
-        const certifiedCondition = matchesBooleanFilter(plugin.certified, this.filters.certified);
-        const transportCondition = matchesTransportFilter(plugin, this.filters.transport);
+        const optionsCondition = Object.keys(OPTION_FILTERS)
+          .every(key => matchesOptionFilter(plugin, key, this.filters[key]));
 
         return (
           (this.filters.name === "" || (plugin.name && plugin.name.toLowerCase().includes(this.filters.name.toLowerCase()))) &&
@@ -247,19 +202,20 @@ export default {
           (this.filters.owner === "" || (plugin.owner && plugin.owner.toLowerCase().includes(this.filters.owner.toLowerCase()))) &&
           downloadsCondition &&
           githubStarsCondition &&
-          starDataQualityCondition &&
           createdCondition &&
           lastUpdatedCondition &&
-          compatibilityCondition &&
-          verifiedCondition &&
-          inProgramCondition &&
-          certifiedCondition &&
-          transportCondition
+          optionsCondition
         );
       });
     },
     emptyMessage() {
-      const usesProgram = this.filters.inProgram !== '' || this.filters.certified !== '';
+      const unchecked = Object.keys(OPTION_FILTERS).filter(key => this.filters[key].length === 0);
+      if (unchecked.length > 0) {
+        const labels = unchecked.map(key => `"${OPTION_FILTERS[key].label}"`).join(', ');
+        return `Nothing is checked in: ${labels}. Check at least one option there to see plugins.`;
+      }
+
+      const usesProgram = ['inProgram', 'certified'].some(key => !hasAllOptions(key, this.filters[key]));
       return usesProgram && this.plugins.every(plugin => getCertification(plugin) === 'unknown')
         ? 'The data for the "In the Program" and "Certified" filters is not here yet. It arrives with the next daily update.'
         : 'No plugins match these filters. Try clearing one or more fields.';
@@ -299,6 +255,10 @@ export default {
   methods: {
     resetFilters() {
       Object.assign(this, defaultViewState());
+    },
+    optionFilterProps(key) {
+      const { label, options } = OPTION_FILTERS[key];
+      return { label, options };
     },
     getSortValue(plugin) {
       switch (this.sortKey) {

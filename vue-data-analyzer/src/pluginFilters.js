@@ -1,3 +1,4 @@
+import { getHomebridge2Status } from './homebridge2Status.js';
 import { getPluginTransport } from './pluginTransports.js';
 
 export function matchesNumericFilter(value, filterValue, comparison) {
@@ -11,10 +12,6 @@ export function matchesNumericFilter(value, filterValue, comparison) {
 
 export function getWeeklyNpmDownloads(plugin) {
   return Number.isInteger(plugin?.npmDownloads) ? plugin.npmDownloads : plugin?.downloads;
-}
-
-export function matchesTransportFilter(plugin, transport) {
-  return transport === '' || getPluginTransport(plugin) === transport;
 }
 
 function comparableName(value) {
@@ -32,12 +29,85 @@ export function hasPotentialGithubMismatch(plugin) {
   return Boolean(packageName && repositoryName && packageName !== repositoryName);
 }
 
-export function matchesStarDataQualityFilter(plugin, filter) {
-  return filter === '' || (filter === 'potential-mismatch' && hasPotentialGithubMismatch(plugin));
-}
-
 export function compareStarDataQuality(a, b) {
   return Number(hasPotentialGithubMismatch(a)) - Number(hasPotentialGithubMismatch(b));
+}
+
+// The filters with a list of checkboxes. `getValue` gives the option that a plugin belongs to
+export const OPTION_FILTERS = {
+  starDataQuality: {
+    label: 'Star Data Quality',
+    options: [
+      { value: 'potential-mismatch', label: 'Potential Repository Mismatch' },
+      { value: 'no-mismatch', label: 'No Mismatch Found' },
+    ],
+    getValue: plugin => (hasPotentialGithubMismatch(plugin) ? 'potential-mismatch' : 'no-mismatch'),
+  },
+  homebridge2Compatibility: {
+    label: 'Homebridge 2.0 Ready',
+    options: [
+      { value: 'Supported', label: 'Supported' },
+      { value: 'Not ready', label: 'Not Ready' },
+      { value: 'Moved', label: 'Moved to a New Package' },
+    ],
+    getValue: getHomebridge2Status,
+  },
+  inProgram: {
+    label: 'In the Program',
+    options: [
+      { value: 'true', label: 'In the Program' },
+      { value: 'false', label: 'Not in the Program' },
+    ],
+    getValue: plugin => String(plugin.inProgram),
+  },
+  certified: {
+    label: 'Certified',
+    options: [
+      { value: 'true', label: 'Certified' },
+      { value: 'false', label: 'Not Certified' },
+    ],
+    getValue: plugin => String(plugin.certified),
+  },
+  verified: {
+    label: 'Verified',
+    options: [
+      { value: 'true', label: 'Verified' },
+      { value: 'false', label: 'Not Verified' },
+    ],
+    getValue: plugin => String(plugin.verified),
+  },
+  transport: {
+    label: 'Transport',
+    options: [
+      { value: 'HAP', label: 'HAP' },
+      { value: 'Matter', label: 'Matter' },
+      { value: 'HAP + Matter', label: 'HAP + Matter' },
+    ],
+    getValue: getPluginTransport,
+  },
+};
+
+const NO_OPTIONS = 'none';
+
+function allOptions(key) {
+  return OPTION_FILTERS[key].options.map(option => option.value);
+}
+
+export function hasAllOptions(key, checked) {
+  return checked.length === OPTION_FILTERS[key].options.length;
+}
+
+// With all options checked every plugin matches, also one without data for this filter
+export function matchesOptionFilter(plugin, key, checked) {
+  return hasAllOptions(key, checked) || checked.includes(OPTION_FILTERS[key].getValue(plugin));
+}
+
+// Read a list such as "Matter,HAP + Matter". A value without any known option counts as no filter
+function optionsFromQuery(key, value) {
+  if (value === NO_OPTIONS) return [];
+  const values = value.split(',');
+  const checked = allOptions(key).filter(option => values.includes(option));
+  return checked.length > 0 ? checked : allOptions(key);
 }
 
 const NUMERIC_FILTERS = ['downloads', 'githubStars'];
@@ -52,14 +122,14 @@ export function defaultViewState() {
       owner: '',
       downloads: '',
       githubStars: '',
-      starDataQuality: '',
+      starDataQuality: allOptions('starDataQuality'),
       created: '',
       lastUpdated: '',
-      homebridge2Compatibility: '',
-      inProgram: '',
-      certified: '',
-      verified: '',
-      transport: '',
+      homebridge2Compatibility: allOptions('homebridge2Compatibility'),
+      inProgram: allOptions('inProgram'),
+      certified: allOptions('certified'),
+      verified: allOptions('verified'),
+      transport: allOptions('transport'),
     },
     downloadsComparison: 'equal',
     githubStarsComparison: 'equal',
@@ -78,7 +148,9 @@ export function viewStateFromQuery(search) {
   for (const key of Object.keys(state.filters)) {
     const value = params.get(key);
     if (value === null || value === '') continue;
-    if (NUMERIC_FILTERS.includes(key)) {
+    if (key in OPTION_FILTERS) {
+      state.filters[key] = optionsFromQuery(key, value);
+    } else if (NUMERIC_FILTERS.includes(key)) {
       const number = Number(value);
       if (Number.isFinite(number)) state.filters[key] = number;
     } else {
@@ -100,7 +172,9 @@ export function viewStateToQuery(state) {
   const params = new URLSearchParams();
 
   for (const [key, value] of Object.entries(state.filters)) {
-    if (value !== '' && value !== null && value !== undefined) params.set(key, value);
+    if (key in OPTION_FILTERS) {
+      if (!hasAllOptions(key, value)) params.set(key, value.join(',') || NO_OPTIONS);
+    } else if (value !== '' && value !== null && value !== undefined) params.set(key, value);
   }
   for (const key of COMPARISONS) {
     if (state[key] !== defaults[key]) params.set(key, state[key]);
@@ -110,5 +184,6 @@ export function viewStateToQuery(state) {
     if (state.sortOrder === 'desc') params.set('order', 'desc');
   }
 
-  return params.toString();
+  // A comma needs no encoding here, and links are easier to read with it
+  return params.toString().replaceAll('%2C', ',');
 }
