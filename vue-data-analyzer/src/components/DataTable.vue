@@ -72,6 +72,7 @@
           <option value="">All</option>
           <option value="Supported">Supported</option>
           <option value="Not ready">Not Ready</option>
+          <option value="Moved">Moved to a New Package</option>
         </select>
       </label>
       <label :class="{ 'active-filter': filters.inProgram }">In the Program:
@@ -123,7 +124,9 @@
         </thead>
         <tbody>
           <tr v-for="plugin in sortedPlugins" :key="plugin.name">
-            <td class="plugin-name"><a :href="'https://www.npmjs.com/package/' + plugin.name" target="_blank" rel="noopener noreferrer">{{ plugin.name }}</a></td>
+            <td class="plugin-name"><a :href="'https://www.npmjs.com/package/' + plugin.name" target="_blank" rel="noopener noreferrer">{{ plugin.name }}</a>
+              <span v-if="plugin.movedTo" class="moved-note">Moved to <a :href="'https://www.npmjs.com/package/' + plugin.movedTo" target="_blank" rel="noopener noreferrer">{{ plugin.movedTo }}</a></span>
+            </td>
             <td class="description-cell">{{ plugin.description }}</td>
             <td><span class="version-tag">{{ plugin.version }}</span></td>
             <td>{{ plugin.owner }}</td>
@@ -142,7 +145,7 @@
             </td>
             <td>{{ new Date(plugin.created).toLocaleDateString() }}</td>
             <td>{{ new Date(plugin.lastUpdated).toLocaleDateString() }}</td>
-            <td><span :class="['status-badge', isHomebridge2Ready(plugin) === 'Supported' ? 'status-positive' : 'status-neutral']">{{ isHomebridge2Ready(plugin) }}</span></td>
+            <td><span :class="['status-badge', getHomebridge2Status(plugin) === 'Supported' ? 'status-positive' : 'status-neutral']">{{ getHomebridge2Status(plugin) }}</span></td>
             <td><span :class="['status-badge', plugin.verified ? 'status-positive' : 'status-neutral']">{{ plugin.verified ? 'Verified' : 'Not verified' }}</span></td>
             <td><span :class="['status-badge', 'certification', `certification-${getCertification(plugin)}`, { 'status-neutral': !plugin.inProgram }]" :title="CERTIFICATION[getCertification(plugin)].title">{{ CERTIFICATION[getCertification(plugin)].label }}</span></td>
             <td><span class="transport-badge">{{ getPluginTransport(plugin) }}</span></td>
@@ -168,6 +171,7 @@ import {
   viewStateFromQuery,
   viewStateToQuery,
 } from '../pluginFilters.js';
+import { getHomebridge2Status } from '../homebridge2Status.js';
 import { getPluginTransport } from '../pluginTransports.js';
 import { CERTIFICATION, getCertification, matchesBooleanFilter } from '../certification.js';
 
@@ -229,7 +233,7 @@ export default {
           this.lastUpdatedComparison === 'before' ? new Date(plugin.lastUpdated) < new Date(this.filters.lastUpdated) : true) : true;
 
         const compatibilityCondition = this.filters.homebridge2Compatibility === "" || 
-          (this.isHomebridge2Ready(plugin) === this.filters.homebridge2Compatibility);
+          (this.getHomebridge2Status(plugin) === this.filters.homebridge2Compatibility);
 
         const verifiedCondition = this.filters.verified === "" || (plugin.verified === (this.filters.verified === "true"));
         const inProgramCondition = matchesBooleanFilter(plugin.inProgram, this.filters.inProgram);
@@ -307,7 +311,7 @@ export default {
         case 'lastUpdated':
           return new Date(plugin.lastUpdated);
         case 'homebridge2Compatibility':
-          return this.isHomebridge2Ready(plugin);
+          return this.getHomebridge2Status(plugin);
         case 'verified':
           return plugin.verified;
         case 'certified':
@@ -318,10 +322,7 @@ export default {
           return plugin[this.sortKey] || "";
       }
     },
-    isHomebridge2Ready(plugin) {
-      const hbEngines = plugin.engines?.homebridge?.split('||').map((x) => x.trim()) || [];
-      return hbEngines.some((x) => (x.startsWith('^2') || x.startsWith('>=2'))) ? 'Supported' : 'Not ready';
-    },
+    getHomebridge2Status,
     getPluginTransport,
     getCertification,
     hasPotentialGithubMismatch,

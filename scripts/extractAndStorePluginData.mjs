@@ -1,7 +1,6 @@
 #! /usr/local/bin/node
 
 import fs from 'fs';
-import fetch from 'node-fetch';
 import pLimit from 'p-limit';
 import { pathToFileURL } from 'url';
 
@@ -30,6 +29,16 @@ const githubLimit = pLimit(GITHUB_STAR_CONCURRENCY);
 const NPM_SCOPED_DOWNLOAD_REQUEST_LIMIT = Number(process.env.NPM_SCOPED_DOWNLOAD_REQUEST_LIMIT || 100);
 const NPM_DOWNLOAD_REFRESH_DAYS = Number(process.env.NPM_DOWNLOAD_REFRESH_DAYS || 7);
 const NPM_DOWNLOAD_REQUEST_DELAY_MS = Number(process.env.NPM_DOWNLOAD_REQUEST_DELAY_MS || 1000);
+
+// The built-in fetch only reports "fetch failed", so add the reason to the message
+async function fetch(url, options) {
+  try {
+    return await globalThis.fetch(url, options);
+  } catch (error) {
+    const reason = error.cause?.message || error.cause?.code || error.message;
+    throw new Error(`request to ${url} failed, reason: ${reason}`, { cause: error });
+  }
+}
 
 export function extractGithubRepo(repository) {
   const repositoryUrl = typeof repository === 'string' ? repository : repository?.url;
@@ -386,6 +395,49 @@ export async function getCertifiedProgram(previousPlugins = new Map(), options =
   }
 }
 
+// Map each old package name to its current one, following plugins that moved more than once
+export function resolveMovedPlugins(moves) {
+  const targets = new Map(moves.filter(move => move?.from && move?.to).map(move => [move.from, move.to]));
+  const resolved = new Map();
+  for (const from of targets.keys()) {
+    const seen = new Set([from]);
+    let to = targets.get(from);
+    while (targets.has(to) && !seen.has(to)) {
+      seen.add(to);
+      to = targets.get(to);
+    }
+    if (!seen.has(to)) resolved.set(from, to);
+  }
+  return resolved;
+}
+
+// Fetch the list of plugins that moved to a new package name
+export async function getMovedPlugins(previousPlugins = new Map(), options = {}) {
+  const fetchFn = options.fetchFn || fetch;
+  const url = 'https://raw.githubusercontent.com/homebridge/plugins/latest/has-scope-plugins.json';
+  try {
+    const response = await fetchFn(url);
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error('has-scope-plugins.json is not an array');
+    const moved = resolveMovedPlugins(data);
+    console.log(`Fetched ${moved.size} moved plugins`);
+    return moved;
+  } catch (error) {
+    const cached = new Map([...previousPlugins.values()].filter(plugin => plugin.movedTo).map(plugin => [plugin.name, plugin.movedTo]));
+    console.error(`Error fetching moved plugins: ${error.message}`);
+    console.warn(`Using ${cached.size} cached moved plugins`);
+    return cached;
+  }
+}
+
+export function addMovedTo(plugins, movedPlugins) {
+  for (const plugin of plugins) {
+    const movedTo = movedPlugins.get(plugin.name);
+    if (movedTo) plugin.movedTo = movedTo;
+  }
+}
+
 // Fetch download count from GitHub releases
 const owner = 'homebridge';
 const repo = 'plugins';
@@ -727,6 +779,7 @@ async function collectPluginData(previousPlugins, run) {
   run.programFetched = program.fetched;
   const verifiedPlugins = programNames(program, status => status.verified);
   run.verifiedListSize = verifiedPlugins.length;
+  const movedPlugins = await getMovedPlugins(previousPlugins);
   const candidateNames = addMissingVerifiedPlugins(searchNames, discovery.candidateNames, verifiedPlugins);
   const allNames = [...new Set([...searchNames, ...candidateNames, ...programNames(program, status => status.inProgram)])];
   Object.assign(run, { searchCount: searchNames.length, candidateCount: allNames.length - searchNames.length, reportedTotal });
@@ -745,6 +798,7 @@ async function collectPluginData(previousPlugins, run) {
   console.log(`Plugin discovery: kept ${pluginsWithDetails.length} of ${packageDetails.length} packages (npm reported ${reportedTotal})`);
   run.plugins = pluginsWithDetails;
   assertDiscoveryComplete(pluginsWithDetails.length, reportedTotal);
+  addMovedTo(pluginsWithDetails, movedPlugins);
 
   const allPluginNames = pluginsWithDetails.map(plugin => plugin.name);
   fs.writeFileSync('../allPluginNames.json', JSON.stringify(allPluginNames, null, 2));

@@ -5,8 +5,8 @@
 - npm Downloads (Last Week) > 20
 - Homebridge 2 Ready: Not ready
 
-**Total Plugins Homebridge 2 Ready:** 568<br>
-**Total Plugins Not Homebridge 2 Ready:** 213
+**Total Plugins Homebridge 2 Ready:** 570<br>
+**Total Plugins Not Homebridge 2 Ready:** 212
 
 | Name | Owner | Latest Release | npm Downloads (Last Week) | Verified | Homebridge 2 Status |
 | ---- | ----- | -------------- | --------- | -------- | ------------------- |
@@ -44,7 +44,6 @@
 | homebridge-bold-ble | robbertkl | 2024-10-05T22:26:36.086Z | 55 | true | Not ready |
 | homebridge-brewer | tritter | 2023-06-30T05:38:33.695Z | 82 | true | Not ready |
 | homebridge-browsercam | @louis49 | 2022-03-08T08:33:03.109Z | 75 | true | Not ready |
-| homebridge-camera-ffmpeg | northernman, bwp91, sunookitsune | 2021-12-28T22:50:56.261Z | 13840 | true | Not ready |
 | homebridge-camera-ui | SeydX | 2022-04-24T15:52:44.631Z | 3001 | true | Not ready |
 | homebridge-cgd-garage-door | Long Zhao | 2024-09-22T11:45:34.190Z | 98 | true | Not ready |
 | homebridge-clearlight-sauna | Brad Aurisch | 2026-04-13T08:44:28.219Z | 85 | true | Not ready |
