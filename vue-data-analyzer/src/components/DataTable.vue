@@ -74,6 +74,20 @@
           <option value="Not ready">Not Ready</option>
         </select>
       </label>
+      <label :class="{ 'active-filter': filters.inProgram }">In the Program:
+        <select v-model="filters.inProgram">
+          <option value="">All</option>
+          <option value="true">In the Program</option>
+          <option value="false">Not in the Program</option>
+        </select>
+      </label>
+      <label :class="{ 'active-filter': filters.certified }">Certified:
+        <select v-model="filters.certified">
+          <option value="">All</option>
+          <option value="true">Certified</option>
+          <option value="false">Not Certified</option>
+        </select>
+      </label>
       <label :class="{ 'active-filter': filters.verified }">Verified: 
         <select v-model="filters.verified">
           <option value="">All</option>
@@ -96,6 +110,7 @@
       <p><strong>{{ filteredPlugins.length.toLocaleString() }}</strong> matching plugins</p>
       <div class="table-help">
         <span class="quality-legend" title="This is a review signal, not proof that the data is incorrect."><b>&#9888;</b> Name mismatch requires review</span>
+        <span class="program-note"><a href="https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge" target="_blank" rel="noopener noreferrer">Certified by Homebridge</a> status is updated once a day</span>
         <span>Click a column heading to sort</span>
       </div>
     </div>
@@ -129,10 +144,11 @@
             <td>{{ new Date(plugin.lastUpdated).toLocaleDateString() }}</td>
             <td><span :class="['status-badge', isHomebridge2Ready(plugin) === 'Supported' ? 'status-positive' : 'status-neutral']">{{ isHomebridge2Ready(plugin) }}</span></td>
             <td><span :class="['status-badge', plugin.verified ? 'status-positive' : 'status-neutral']">{{ plugin.verified ? 'Verified' : 'Not verified' }}</span></td>
+            <td><span :class="['status-badge', 'certification', `certification-${getCertification(plugin)}`, { 'status-neutral': !plugin.inProgram }]" :title="CERTIFICATION[getCertification(plugin)].title">{{ CERTIFICATION[getCertification(plugin)].label }}</span></td>
             <td><span class="transport-badge">{{ getPluginTransport(plugin) }}</span></td>
           </tr>
           <tr v-if="sortedPlugins.length === 0">
-            <td colspan="11" class="empty-state">No plugins match these filters. Try clearing one or more fields.</td>
+            <td colspan="12" class="empty-state">{{ emptyMessage }}</td>
           </tr>
         </tbody>
       </table>
@@ -153,6 +169,7 @@ import {
   viewStateToQuery,
 } from '../pluginFilters.js';
 import { getPluginTransport } from '../pluginTransports.js';
+import { CERTIFICATION, getCertification, matchesBooleanFilter } from '../certification.js';
 
 export default {
   props: {
@@ -165,6 +182,7 @@ export default {
     return {
       // Filters and sorting start from the query string so links can share a filtered view
       ...viewStateFromQuery(window.location.search),
+      CERTIFICATION,
       columns: [
         { key: 'name', label: 'Name' },
         { key: 'description', label: 'Description' },
@@ -175,7 +193,8 @@ export default {
         { key: 'created', label: 'Created' },
         { key: 'lastUpdated', label: 'Last Updated' },
         { key: 'homebridge2Compatibility', label: 'Homebridge 2.0 Ready' },
-        { key: 'verified', label: 'Verified' },
+        { key: 'verified', label: 'Verified', title: 'Verified by Homebridge, now replaced by Certified by Homebridge' },
+        { key: 'certified', label: 'Certified', title: 'Certified by Homebridge' },
         { key: 'transport', label: 'Transport' }
       ]
     };
@@ -213,6 +232,8 @@ export default {
           (this.isHomebridge2Ready(plugin) === this.filters.homebridge2Compatibility);
 
         const verifiedCondition = this.filters.verified === "" || (plugin.verified === (this.filters.verified === "true"));
+        const inProgramCondition = matchesBooleanFilter(plugin.inProgram, this.filters.inProgram);
+        const certifiedCondition = matchesBooleanFilter(plugin.certified, this.filters.certified);
         const transportCondition = matchesTransportFilter(plugin, this.filters.transport);
 
         return (
@@ -227,9 +248,17 @@ export default {
           lastUpdatedCondition &&
           compatibilityCondition &&
           verifiedCondition &&
+          inProgramCondition &&
+          certifiedCondition &&
           transportCondition
         );
       });
+    },
+    emptyMessage() {
+      const usesProgram = this.filters.inProgram !== '' || this.filters.certified !== '';
+      return usesProgram && this.plugins.every(plugin => getCertification(plugin) === 'unknown')
+        ? 'The data for the "In the Program" and "Certified" filters is not here yet. It arrives with the next daily update.'
+        : 'No plugins match these filters. Try clearing one or more fields.';
     },
     sortedPlugins() {
       let sorted = [...this.filteredPlugins];
@@ -281,6 +310,8 @@ export default {
           return this.isHomebridge2Ready(plugin);
         case 'verified':
           return plugin.verified;
+        case 'certified':
+          return CERTIFICATION[getCertification(plugin)].order;
         case 'transport':
           return this.getPluginTransport(plugin);
         default:
@@ -292,6 +323,7 @@ export default {
       return hbEngines.some((x) => (x.startsWith('^2') || x.startsWith('>=2'))) ? 'Supported' : 'Not ready';
     },
     getPluginTransport,
+    getCertification,
     hasPotentialGithubMismatch,
     getWeeklyNpmDownloads,
     formatNumber(value) {

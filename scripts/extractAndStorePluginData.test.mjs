@@ -416,8 +416,8 @@ test('buildCollectionSummary reports discovery, plugin data and changes for a su
     verifiedListSize: 10,
     previousNames: ['homebridge-a', 'homebridge-old'],
     plugins: [
-      { name: 'homebridge-a', verified: true, homebridge2ready: 'Supported', npmDownloads: 1000, npmDownloadsUpdatedAt: '2026-10-24T01:31:00.000Z', githubStars: 5 },
-      { name: 'homebridge-b', deprecated: 'use homebridge-a', homebridge2ready: 'Not ready', npmDownloads: 234, npmDownloadsUpdatedAt: '2026-10-20T00:00:00.000Z' },
+      { name: 'homebridge-a', verified: true, inProgram: true, certified: true, homebridge2ready: 'Supported', npmDownloads: 1000, npmDownloadsUpdatedAt: '2026-10-24T01:31:00.000Z', githubStars: 5 },
+      { name: 'homebridge-b', inProgram: true, certified: false, deprecated: 'use homebridge-a', homebridge2ready: 'Not ready', npmDownloads: 234, npmDownloadsUpdatedAt: '2026-10-20T00:00:00.000Z' },
       { name: 'homebridge-c', npmDownloads: 0 },
     ],
   });
@@ -429,6 +429,8 @@ test('buildCollectionSummary reports discovery, plugin data and changes for a su
   assert.match(markdown, /\| Extra packages dropped \(no keyword or fetch error\) \| 1 \|/);
   assert.match(markdown, /\| \*\*Plugins collected\*\* \| \*\*3\*\* \|/);
   assert.match(markdown, /\| Verified plugins \(verified list size\) \| 1 \(10\) \|/);
+  assert.match(markdown, /\| In the Certified by Homebridge program \| 2 \|/);
+  assert.match(markdown, /\| Certified \| 1 \|/);
   assert.match(markdown, /\| Homebridge 2\.0 ready \| 1 \|/);
   assert.match(markdown, /\| Deprecated \| 1 \|/);
   assert.match(markdown, /\| npm weekly downloads refreshed this run \| 1 \|/);
@@ -445,7 +447,7 @@ test('buildCollectionSummary shows the failure reason and data warnings', () => 
     searchCount: 2,
     candidateCount: 0,
     reportedTotal: 5915,
-    verifiedListSize: 0,
+    programFetched: false,
     plugins: [
       { name: 'homebridge-a', npmDownloads: 1 },
       { name: 'homebridge-b', error: 'Error fetching package data' },
@@ -455,7 +457,7 @@ test('buildCollectionSummary shows the failure reason and data warnings', () => 
   assert.match(markdown, /collection failed ❌/);
   assert.match(markdown, /> Discovered 2 plugins but npm reports 5915/);
   assert.match(markdown, /1 packages could not be fetched: `homebridge-b`/);
-  assert.match(markdown, /verified list was empty/);
+  assert.match(markdown, /program could not be read; the certified and verified values of the previous run were kept/);
   assert.match(markdown, /No npm weekly download counts were refreshed/);
 });
 

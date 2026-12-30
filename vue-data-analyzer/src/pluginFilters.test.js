@@ -99,6 +99,19 @@ test('viewStateFromQuery reads filters, comparisons and sorting', () => {
   assert.equal(state.filters.name, '');
 });
 
+test('the program filters can be linked, and old links with verified=true still work', () => {
+  const state = viewStateFromQuery('?inProgram=true&certified=false&sort=certified&order=desc');
+  assert.equal(state.filters.inProgram, 'true');
+  assert.equal(state.filters.certified, 'false');
+  assert.equal(viewStateToQuery(state), 'inProgram=true&certified=false&sort=certified&order=desc');
+
+  const old = viewStateFromQuery('?verified=true');
+  assert.equal(old.filters.verified, 'true');
+  assert.equal(old.filters.inProgram, '');
+  assert.equal(old.filters.certified, '');
+  assert.equal(viewStateToQuery(old), 'verified=true');
+});
+
 test('viewStateFromQuery ignores non-numeric values for numeric filters', () => {
   assert.equal(viewStateFromQuery('?githubStars=lots').filters.githubStars, '');
 });

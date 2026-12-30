@@ -28,14 +28,18 @@ The site reads its filters and sorting from the query string, and updates the UR
 | `verified` | `true`, `false` | |
 | `homebridge2Compatibility` | `Supported`, `Not ready` | |
 | `transport` | `HAP`, `Matter`, `HAP + Matter` | |
+| `inProgram` | `true`, `false`: is the plugin in the [Certified by Homebridge](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge) program | |
+| `certified` | `true`, `false` | |
 | `starDataQuality` | `potential-mismatch` | |
-| `sort` | `name`, `description`, `version`, `owner`, `downloads`, `githubStars`, `created`, `lastUpdated`, `homebridge2Compatibility`, `verified`, `transport` | |
+| `sort` | `name`, `description`, `version`, `owner`, `downloads`, `githubStars`, `created`, `lastUpdated`, `homebridge2Compatibility`, `certified`, `verified`, `transport` | |
 | `order` | `desc`; anything else sorts ascending | |
 
 Values with spaces or `+` must be URL-encoded, e.g. `Not%20ready` or `HAP%20%2B%20Matter`.
 
 Examples:
 
+* [Certified plugins](https://developers.homebridge.io/analytics/?certified=true): `?certified=true`
+* [Plugins awaiting certification, most downloaded first](https://developers.homebridge.io/analytics/?inProgram=true&certified=false&sort=downloads&order=desc): `?inProgram=true&certified=false&sort=downloads&order=desc`
 * [Verified plugins](https://developers.homebridge.io/analytics/?verified=true): `?verified=true`
 * [Verified plugins not ready for Homebridge 2, most downloaded first](https://developers.homebridge.io/analytics/?verified=true&homebridge2Compatibility=Not%20ready&sort=downloads&order=desc): `?verified=true&homebridge2Compatibility=Not%20ready&sort=downloads&order=desc`
 * [More than 100 downloads last week, updated since 2026-01-01](https://developers.homebridge.io/analytics/?downloads=100&downloadsComparison=greater&lastUpdated=2026-01-01): `?downloads=100&downloadsComparison=greater&lastUpdated=2026-01-01`
@@ -45,5 +49,7 @@ Examples:
 GitHub star counts are cached in `homebridge_plugins.json` and refreshed incrementally. With `GITHUB_TOKEN` configured, the collector refreshes at most 4,000 repositories per run and considers counts fresh for seven days. Unauthenticated runs are capped at 50 requests. Set `GITHUB_STAR_REQUEST_LIMIT`, `GITHUB_STAR_REFRESH_DAYS`, or `GITHUB_STAR_CONCURRENCY` to override the authenticated defaults.
 
 npm download counts for unscoped packages use bulk requests. Because npm does not support scoped packages in bulk lookups, scoped counts are cached and refreshed incrementally (100 per run by default). Transient failures are retried, and cached counts are retained if npm rate-limits the collector. Set `NPM_SCOPED_DOWNLOAD_REQUEST_LIMIT`, `NPM_DOWNLOAD_REFRESH_DAYS`, or `NPM_DOWNLOAD_REQUEST_DELAY_MS` to override those defaults.
+
+The `inProgram`, `certified` and `verified` fields come from [`certified-program.json`](https://github.com/homebridge/plugins/blob/latest/certified-program.json) in `homebridge/plugins`. A plugin is certified when nothing is `open` for it. That file changes several times a day, and this site reads it once a day. If it cannot be read, the values from the previous run are kept.
 
 The production collector paginates through all Homebridge plugins reported by npm, deduplicates package names, and stops if npm repeats a page. Set `PLUGIN_LIMIT` to a positive number only when a smaller local test run is desired. `MAX_PLUGIN_SEARCH_PAGES` defaults to 100 as a defensive safeguard against upstream pagination failures.
