@@ -252,6 +252,7 @@ tbody tr:hover td { background: #f8fbff; }
   :root:not([data-theme]) .description-cell { color: #aeb8c7; }
   :root:not([data-theme]) tbody tr:hover td { background: #202b3b; }
   :root:not([data-theme]) .version-tag, :root:not([data-theme]) .status-neutral { color: #b8c2d0; background: #2a3443; }
+  :root:not([data-theme]) .transport-badge { color: var(--accent); }
   :root:not([data-theme]) .filters > label.active-filter { border-color: #4e73b8; }
   :root:not([data-theme]) .filters input::placeholder { color: #748195; }
 }
@@ -278,6 +279,7 @@ tbody tr:hover td { background: #f8fbff; }
 :root[data-theme="dark"] .description-cell { color: #aeb8c7; }
 :root[data-theme="dark"] tbody tr:hover td { background: #202b3b; }
 :root[data-theme="dark"] .version-tag, :root[data-theme="dark"] .status-neutral { color: #b8c2d0; background: #2a3443; }
+:root[data-theme="dark"] .transport-badge { color: var(--accent); }
 :root[data-theme="dark"] .filters > label.active-filter { border-color: #4e73b8; }
 :root[data-theme="dark"] .filters input::placeholder { color: #748195; }
 
