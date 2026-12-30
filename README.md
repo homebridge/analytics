@@ -8,6 +8,7 @@ And some static reports
 
 * [By npm Downloads in the last week](./plugin_summary_downloads_report.md)
 * [By Release in the last 12 months](./plugin_summary_release_report.md)
+* [All plugins in the Certified by Homebridge program](./plugin_summary_program_report.md)
 * [All verified plugins](./plugin_summary_verified_report.md)
 
 ## Linking to a filtered view
