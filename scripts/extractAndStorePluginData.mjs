@@ -1,7 +1,6 @@
 #! /usr/local/bin/node
 
 import fs from 'fs';
-import fetch from 'node-fetch';
 import pLimit from 'p-limit';
 import { pathToFileURL } from 'url';
 
@@ -30,6 +29,16 @@ const githubLimit = pLimit(GITHUB_STAR_CONCURRENCY);
 const NPM_SCOPED_DOWNLOAD_REQUEST_LIMIT = Number(process.env.NPM_SCOPED_DOWNLOAD_REQUEST_LIMIT || 100);
 const NPM_DOWNLOAD_REFRESH_DAYS = Number(process.env.NPM_DOWNLOAD_REFRESH_DAYS || 7);
 const NPM_DOWNLOAD_REQUEST_DELAY_MS = Number(process.env.NPM_DOWNLOAD_REQUEST_DELAY_MS || 1000);
+
+// The built-in fetch only reports "fetch failed", so add the reason to the message
+async function fetch(url, options) {
+  try {
+    return await globalThis.fetch(url, options);
+  } catch (error) {
+    const reason = error.cause?.message || error.cause?.code || error.message;
+    throw new Error(`request to ${url} failed, reason: ${reason}`, { cause: error });
+  }
+}
 
 export function extractGithubRepo(repository) {
   const repositoryUrl = typeof repository === 'string' ? repository : repository?.url;

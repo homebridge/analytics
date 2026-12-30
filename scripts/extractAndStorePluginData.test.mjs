@@ -392,6 +392,14 @@ test('assertDiscoveryComplete fails when fewer plugins are found than npm report
   assert.doesNotThrow(() => assertDiscoveryComplete(10, null, Infinity));
 });
 
+test('a failed request reports the reason', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => {
+    throw new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND registry.npmjs.org') });
+  });
+
+  await assert.rejects(searchHomebridgePlugins(), /request to https:\/\/registry\.npmjs\.org\/.* failed, reason: getaddrinfo ENOTFOUND registry\.npmjs\.org/);
+});
+
 test('getPluginTransport applies transport keyword declarations', () => {
   assert.equal(getPluginTransport({ keywords: [] }), 'HAP');
   assert.equal(getPluginTransport({}), 'HAP');
