@@ -5,7 +5,7 @@
 - npm Downloads (Last Week) > 20
 - Homebridge 2 Ready: Not ready
 
-**Total Plugins Homebridge 2 Ready:** 681<br>
+**Total Plugins Homebridge 2 Ready:** 682<br>
 **Total Plugins Not Homebridge 2 Ready:** 220
 
 | Name | Owner | Latest Release | npm Downloads (Last Week) | Certified | Homebridge 2 Status |
