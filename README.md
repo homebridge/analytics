@@ -31,7 +31,7 @@ The site reads its filters and sorting from the query string, and updates the UR
 | `transport` | `HAP`, `Matter`, `HAP + Matter` | |
 | `inProgram` | `true`, `false`: is the plugin in the [Certified by Homebridge](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge) program | |
 | `certified` | `true`, `false` | |
-| `starDataQuality` | `potential-mismatch`, `no-mismatch` | |
+| `starDataQuality` | `potential-mismatch`: the stars may be for another project (⚠), `no-mismatch` | |
 | `sort` | `name`, `description`, `version`, `owner`, `downloads`, `githubStars`, `created`, `lastUpdated`, `homebridge2Compatibility`, `certified`, `verified`, `transport` | |
 | `order` | `desc`; anything else sorts ascending | |
 
@@ -59,6 +59,15 @@ The new names come from [`has-scope-plugins.json`](https://github.com/homebridge
 ## Data collection
 
 GitHub star counts are cached in `homebridge_plugins.json` and refreshed incrementally. With `GITHUB_TOKEN` configured, the collector refreshes at most 4,000 repositories per run and considers counts fresh for seven days. Unauthenticated runs are capped at 50 requests. Set `GITHUB_STAR_REQUEST_LIMIT`, `GITHUB_STAR_REFRESH_DAYS`, or `GITHUB_STAR_CONCURRENCY` to override the authenticated defaults.
+
+The collector also looks for each plugin in its linked GitHub repository, because many copies of a plugin still link to the original. It reads `package.json` at the top and in the usual folders of repositories with several packages:
+
+* The plugin is there, or its new name if it moved: no warning.
+* The repository is by the same person (an npm maintainer or the scope is the owner, or both packages share a maintainer): no warning.
+* It has another plugin from our list: `repoPackage` is that name, and the page shows ⚠ "These stars belong to …".
+* Otherwise it is not clear: `repoPackage` is `null` if the repository also has another name than the plugin, and the page says that the plugin was not found.
+
+`repoCheckedAt` is the date of the check. A plugin without it was not checked yet and has no warning. Results are kept for seven days, and a run checks at most 1,500 plugins, those with the most stars first. A failed request keeps the last result. Set `REPO_CHECK_REQUEST_LIMIT`, `REPO_CHECK_REFRESH_DAYS`, or `REPO_CHECK_CONCURRENCY` to override the defaults.
 
 npm download counts for unscoped packages use bulk requests. Because npm does not support scoped packages in bulk lookups, scoped counts are cached and refreshed incrementally (100 per run by default). Transient failures are retried, and cached counts are retained if npm rate-limits the collector. Set `NPM_SCOPED_DOWNLOAD_REQUEST_LIMIT`, `NPM_DOWNLOAD_REFRESH_DAYS`, or `NPM_DOWNLOAD_REQUEST_DELAY_MS` to override those defaults.
 

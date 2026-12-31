@@ -68,7 +68,7 @@
     <div class="summary">
       <p><strong>{{ filteredPlugins.length.toLocaleString() }}</strong> matching plugins</p>
       <div class="table-help">
-        <span class="quality-legend" title="This is a review signal, not proof that the data is incorrect."><b>&#9888;</b> Name mismatch requires review</span>
+        <span class="quality-legend" title="The linked GitHub repository does not seem to have this plugin. Point at the sign in the list to read more."><b>&#9888;</b> Stars may be for another project</span>
         <span class="program-note"><a href="https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge" target="_blank" rel="noopener noreferrer">Certified by Homebridge</a> status is updated once a day</span>
         <span>Click a column heading to sort</span>
       </div>
@@ -110,10 +110,11 @@
               </a>
               <span v-else>N/A</span>
               <span
-                v-if="hasPotentialGithubMismatch(plugin)"
+                v-if="getStarWarning(plugin)"
                 class="data-warning"
-                title="The package and GitHub repository names appear unrelated; verify this star count."
-                aria-label="Potential repository mismatch"
+                role="img"
+                :title="getStarWarning(plugin)"
+                :aria-label="getStarWarning(plugin)"
               >&#9888;</span>
             </td>
             <td>{{ new Date(plugin.created).toLocaleDateString() }}</td>
@@ -136,8 +137,8 @@
 import {
   compareStarDataQuality,
   defaultViewState,
+  getStarWarning,
   getWeeklyNpmDownloads,
-  hasPotentialGithubMismatch,
   hasAllOptions,
   matchesNumericFilter,
   matchesOptionFilter,
@@ -307,7 +308,7 @@ export default {
     getPluginIcon,
     getPluginTransport,
     getCertification,
-    hasPotentialGithubMismatch,
+    getStarWarning,
     getWeeklyNpmDownloads,
     formatNumber(value) {
       return Number.isFinite(value) ? value.toLocaleString() : 'N/A';
