@@ -96,6 +96,8 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.035em;
 }
 .result-count strong { font-size: 1.5rem; line-height: 1.15; }
 .result-count span { color: var(--muted); font-size: .78rem; }
+/* Only for a phone, where the filters themselves are further down the page */
+.result-count .active-filters { display: none; }
 
 .filters {
   display: grid;
@@ -337,6 +339,8 @@ tbody tr:hover td { background: #f8fbff; }
   .container { padding: 14px; }
   .page-header { align-items: flex-start; flex-direction: column; gap: 14px; }
   .result-count { padding-left: 12px; }
+  .result-count .active-filters { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+  .active-filters b { color: var(--accent); }
   .filters { grid-template-columns: 1fr; padding: 14px; }
 .summary span { display: none; }
   .summary .quality-legend, .summary .program-note { display: inline; }

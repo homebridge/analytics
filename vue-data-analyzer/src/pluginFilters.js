@@ -121,6 +121,33 @@ function optionsFromQuery(key, value) {
   return checked.length > 0 ? checked : allOptions(key);
 }
 
+const TEXT_LABELS = { name: 'Name', description: 'Description', version: 'Version', owner: 'Owner' };
+const COMPARISON_SIGNS = { equal: '=', greater: '>', less: '<' };
+
+// The filters that are on, as short texts such as "Not Certified", "Transport: Matter" or "GitHub Stars > 50"
+export function describeActiveFilters(state) {
+  const { filters } = state;
+  const texts = [];
+
+  for (const [key, label] of Object.entries(TEXT_LABELS)) {
+    if (filters[key]) texts.push(`${label}: ${filters[key]}`);
+  }
+  for (const [key, label] of [['downloads', 'npm Downloads'], ['githubStars', 'GitHub Stars']]) {
+    if (filters[key] !== '') texts.push(`${label} ${COMPARISON_SIGNS[state[`${key}Comparison`]] || '='} ${filters[key]}`);
+  }
+  for (const [key, label] of [['created', 'Created'], ['lastUpdated', 'Last Updated']]) {
+    if (filters[key]) texts.push(`${label} ${state[`${key}Comparison`]} ${filters[key]}`);
+  }
+  for (const [key, { label, options }] of Object.entries(OPTION_FILTERS)) {
+    if (hasAllOptions(key, filters[key])) continue;
+    const checked = options.filter(option => filters[key].includes(option.value)).map(option => option.label).join(', ') || 'None';
+    // "Not Certified" is clear without "Certified:" before it
+    texts.push(checked.toLowerCase().includes(label.toLowerCase()) ? checked : `${label}: ${checked}`);
+  }
+
+  return texts;
+}
+
 const NUMERIC_FILTERS = ['downloads', 'githubStars'];
 const COMPARISONS = ['downloadsComparison', 'githubStarsComparison', 'createdComparison', 'lastUpdatedComparison'];
 

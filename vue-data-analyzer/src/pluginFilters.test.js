@@ -9,6 +9,7 @@ import {
   matchesOptionFilter,
   OPTION_FILTERS,
   defaultViewState,
+  describeActiveFilters,
   viewStateFromQuery,
   viewStateToQuery,
 } from './pluginFilters.js';
@@ -76,6 +77,27 @@ test('the co-maintained filter can be linked, and old links without it still sho
   assert.deepEqual(old.filters.coMaintained, ['true', 'false']);
   assert.equal(old.filters.name, '@homebridge-plugins/');
   assert.equal(viewStateToQuery(old), 'name=%40homebridge-plugins%2F');
+});
+
+test('the filters that are on have a short text', () => {
+  const texts = search => describeActiveFilters(viewStateFromQuery(search));
+
+  assert.deepEqual(texts(''), []);
+  assert.deepEqual(texts('?sort=downloads&order=desc'), []);
+  assert.deepEqual(texts('?coMaintained=true'), ['Co-maintained']);
+  assert.deepEqual(texts('?inProgram=true&certified=false'), ['In the Program', 'Not Certified']);
+  assert.deepEqual(texts('?verified=none'), ['Verified: None']);
+  assert.deepEqual(texts('?transport=Matter,HAP%20%2B%20Matter'), ['Transport: Matter, HAP + Matter']);
+  assert.deepEqual(texts('?name=govee&downloads=100&downloadsComparison=greater&githubStars=0'), ['Name: govee', 'npm Downloads > 100', 'GitHub Stars = 0']);
+  assert.deepEqual(texts('?lastUpdated=2026-01-01'), ['Last Updated after 2026-01-01']);
+});
+
+test('every filter has a text when it is on', () => {
+  for (const [key, value] of Object.entries(defaultViewState().filters)) {
+    const state = defaultViewState();
+    state.filters[key] = Array.isArray(value) ? value.slice(0, 1) : '5';
+    assert.equal(describeActiveFilters(state).length, 1, key);
+  }
 });
 
 test('the page has a field for every filter with checkboxes', () => {

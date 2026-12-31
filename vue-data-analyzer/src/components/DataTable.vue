@@ -9,6 +9,7 @@
       <div class="result-count" aria-live="polite">
         <strong>{{ filteredPlugins.length.toLocaleString() }}</strong>
         <span>of {{ plugins.length.toLocaleString() }} plugins</span>
+        <span v-if="activeFilters.length > 0" class="active-filters">{{ activeFilters.length === 1 ? 'Filter' : 'Filters' }}: <b>{{ activeFilters.join(' · ') }}</b></span>
       </div>
     </header>
     <div class="filters">
@@ -137,6 +138,7 @@
 import {
   compareStarDataQuality,
   defaultViewState,
+  describeActiveFilters,
   getStarWarning,
   getWeeklyNpmDownloads,
   hasAllOptions,
@@ -186,6 +188,9 @@ export default {
   computed: {
     viewQuery() {
       return viewStateToQuery(this);
+    },
+    activeFilters() {
+      return describeActiveFilters(this);
     },
     filteredPlugins() {
       return this.plugins.filter(plugin => {
