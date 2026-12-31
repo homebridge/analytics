@@ -161,7 +161,9 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.035em;
 .filter-field > input { width: 100%; }
 /* The comparison and its value look like one field */
 .comparison-field { display: flex; }
-.filters .comparison-field select { flex: none; border-right: 0; border-radius: 6px 0 0 6px; padding: 0 6px; color: var(--muted); background: var(--surface-subtle); }
+.comparison-select { position: relative; display: flex; flex: none; }
+/* As wide as the chosen text, so the arrow has the same space on both sides. The arrow is 12px wide */
+.filters .comparison-select select { appearance: none; field-sizing: content; border-right: 0; border-radius: 6px 0 0 6px; padding: 0 28px 0 10px; cursor: pointer; color: var(--muted); background: var(--surface-subtle); }
 .filters .comparison-field input { flex: 1; width: 0; border-radius: 0 6px 6px 0; }
 .comparison-field select:focus-visible, .comparison-field input:focus-visible { position: relative; z-index: 1; }
 .filters input::placeholder { color: #98a2b3; }
@@ -182,7 +184,7 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.035em;
   cursor: pointer;
 }
 .option-button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.option-button::after {
+.option-button::after, .comparison-select::after {
   flex: none;
   width: 7px;
   height: 7px;
@@ -192,6 +194,7 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.035em;
   transform: rotate(45deg);
   content: "";
 }
+.comparison-select::after { position: absolute; z-index: 1; top: calc(50% - 2.25px); right: 9.75px; pointer-events: none; }
 .option-list {
   position: absolute;
   z-index: 5;

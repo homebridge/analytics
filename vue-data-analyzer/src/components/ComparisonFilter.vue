@@ -2,9 +2,11 @@
   <div :class="['filter-field', { 'active-filter': modelValue !== '' }]" role="group" :aria-labelledby="`${id}-label`">
     <span :id="`${id}-label`">{{ label }}:</span>
     <div class="comparison-field">
-      <select :value="comparison" :aria-label="`${label}: comparison`" @change="$emit('update:comparison', $event.target.value)">
-        <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
-      </select>
+      <span class="comparison-select">
+        <select :value="comparison" :aria-label="`${label}: comparison`" @change="$emit('update:comparison', $event.target.value)">
+          <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
+        </select>
+      </span>
       <input
         :value="modelValue"
         :type="type"
