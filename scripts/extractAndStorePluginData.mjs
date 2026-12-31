@@ -438,6 +438,34 @@ export function addMovedTo(plugins, movedPlugins) {
   }
 }
 
+// Fetch the icons of the plugins, as paths in homebridge/plugins such as "icons/homebridge-example.png"
+export async function getPluginIcons(previousPlugins = new Map(), options = {}) {
+  const fetchFn = options.fetchFn || fetch;
+  const url = 'https://raw.githubusercontent.com/homebridge/plugins/latest/plugin-icons.json';
+  try {
+    const response = await fetchFn(url);
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+    const data = await response.json();
+    const entries = data && typeof data === 'object' ? Object.entries(data) : [];
+    const icons = new Map(entries.filter(([, icon]) => typeof icon === 'string' && icon.startsWith('icons/')));
+    if (icons.size === 0) throw new Error('plugin-icons.json has no usable entries');
+    console.log(`Fetched ${icons.size} plugin icons`);
+    return icons;
+  } catch (error) {
+    const cached = new Map([...previousPlugins.values()].filter(plugin => plugin.icon).map(plugin => [plugin.name, plugin.icon]));
+    console.error(`Error fetching plugin icons: ${error.message}`);
+    console.warn(`Using ${cached.size} cached plugin icons`);
+    return cached;
+  }
+}
+
+export function addIcons(plugins, icons) {
+  for (const plugin of plugins) {
+    const icon = icons.get(plugin.name);
+    if (icon) plugin.icon = icon;
+  }
+}
+
 // Fetch download count from GitHub releases
 const owner = 'homebridge';
 const repo = 'plugins';
@@ -780,6 +808,7 @@ async function collectPluginData(previousPlugins, run) {
   const verifiedPlugins = programNames(program, status => status.verified);
   run.verifiedListSize = verifiedPlugins.length;
   const movedPlugins = await getMovedPlugins(previousPlugins);
+  const icons = await getPluginIcons(previousPlugins);
   const candidateNames = addMissingVerifiedPlugins(searchNames, discovery.candidateNames, verifiedPlugins);
   const allNames = [...new Set([...searchNames, ...candidateNames, ...programNames(program, status => status.inProgram)])];
   Object.assign(run, { searchCount: searchNames.length, candidateCount: allNames.length - searchNames.length, reportedTotal });
@@ -799,6 +828,7 @@ async function collectPluginData(previousPlugins, run) {
   run.plugins = pluginsWithDetails;
   assertDiscoveryComplete(pluginsWithDetails.length, reportedTotal);
   addMovedTo(pluginsWithDetails, movedPlugins);
+  addIcons(pluginsWithDetails, icons);
 
   const allPluginNames = pluginsWithDetails.map(plugin => plugin.name);
   fs.writeFileSync('../allPluginNames.json', JSON.stringify(allPluginNames, null, 2));

@@ -64,4 +64,6 @@ npm download counts for unscoped packages use bulk requests. Because npm does no
 
 The `inProgram`, `certified` and `verified` fields come from [`certified-program.json`](https://github.com/homebridge/plugins/blob/latest/certified-program.json) in `homebridge/plugins`. A plugin is certified when nothing is `open` for it. That file changes several times a day, and this site reads it once a day. If it cannot be read, the values from the previous run are kept.
 
+The `icon` field comes from [`plugin-icons.json`](https://github.com/homebridge/plugins/blob/latest/plugin-icons.json) in the same repository. The page loads the icons from there, and shows the Homebridge logo for a plugin without one.
+
 The production collector paginates through all Homebridge plugins reported by npm, deduplicates package names, and stops if npm repeats a page. Set `PLUGIN_LIMIT` to a positive number only when a smaller local test run is desired. `MAX_PLUGIN_SEARCH_PAGES` defaults to 100 as a defensive safeguard against upstream pagination failures.

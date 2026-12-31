@@ -82,8 +82,23 @@
         </thead>
         <tbody>
           <tr v-for="plugin in sortedPlugins" :key="plugin.name">
-            <td class="plugin-name"><a :href="'https://www.npmjs.com/package/' + plugin.name" target="_blank" rel="noopener noreferrer">{{ plugin.name }}</a>
-              <span v-if="plugin.movedTo" class="moved-note">Moved to <a :href="'https://www.npmjs.com/package/' + plugin.movedTo" target="_blank" rel="noopener noreferrer">{{ plugin.movedTo }}</a></span>
+            <td class="plugin-name">
+              <div class="plugin-title">
+                <img
+                  class="plugin-icon"
+                  :src="getPluginIcon(plugin) || defaultIcon"
+                  alt=""
+                  width="32"
+                  height="32"
+                  loading="lazy"
+                  decoding="async"
+                  @error.once="showDefaultIcon"
+                />
+                <div>
+                  <a :href="'https://www.npmjs.com/package/' + plugin.name" target="_blank" rel="noopener noreferrer">{{ plugin.name }}</a>
+                  <span v-if="plugin.movedTo" class="moved-note">Moved to <a :href="'https://www.npmjs.com/package/' + plugin.movedTo" target="_blank" rel="noopener noreferrer">{{ plugin.movedTo }}</a></span>
+                </div>
+              </div>
             </td>
             <td class="description-cell">{{ plugin.description }}</td>
             <td><span class="version-tag">{{ plugin.version }}</span></td>
@@ -131,8 +146,10 @@ import {
   viewStateToQuery,
 } from '../pluginFilters.js';
 import { getHomebridge2Status } from '../homebridge2Status.js';
+import { getPluginIcon } from '../pluginIcon.js';
 import { getPluginTransport } from '../pluginTransports.js';
 import { CERTIFICATION, getCertification } from '../certification.js';
+import defaultIcon from '../assets/hb-icon.png';
 import OptionFilter from './OptionFilter.vue';
 
 export default {
@@ -148,6 +165,7 @@ export default {
       // Filters and sorting start from the query string so links can share a filtered view
       ...viewStateFromQuery(window.location.search),
       CERTIFICATION,
+      defaultIcon,
       columns: [
         { key: 'name', label: 'Name' },
         { key: 'description', label: 'Description' },
@@ -282,7 +300,11 @@ export default {
           return plugin[this.sortKey] || "";
       }
     },
+    showDefaultIcon(event) {
+      event.target.src = defaultIcon;
+    },
     getHomebridge2Status,
+    getPluginIcon,
     getPluginTransport,
     getCertification,
     hasPotentialGithubMismatch,

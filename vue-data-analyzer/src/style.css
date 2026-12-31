@@ -241,7 +241,10 @@ th {
 th:focus-visible { outline-offset: -3px; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover td { background: #f8fbff; }
-.plugin-name { max-width: 230px; font-weight: 650; }
+.plugin-name { min-width: 250px; max-width: 290px; font-weight: 650; }
+.plugin-title { display: flex; align-items: center; gap: 10px; }
+.plugin-title > div { min-width: 0; overflow-wrap: anywhere; }
+.plugin-icon { flex: none; border-radius: 7px; object-fit: contain; }
 .moved-note { display: block; margin-top: 3px; color: var(--muted); font-size: .7rem; font-weight: 500; }
 .description-cell { min-width: 260px; max-width: 420px; color: #566274; }
 .numeric-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
