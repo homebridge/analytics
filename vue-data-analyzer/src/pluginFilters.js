@@ -121,7 +121,7 @@ function optionsFromQuery(key, value) {
   return checked.length > 0 ? checked : allOptions(key);
 }
 
-const TEXT_LABELS = { name: 'Name', description: 'Description', version: 'Version', owner: 'Owner' };
+export const TEXT_LABELS = { name: 'Name', description: 'Description', version: 'Version', owner: 'Owner' };
 const COMPARISON_SIGNS = { equal: '=', greater: '>', less: '<' };
 
 // The filters that are on, as short texts such as "Not Certified", "Transport: Matter" or "GitHub Stars > 50"

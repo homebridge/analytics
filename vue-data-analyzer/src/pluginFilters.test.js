@@ -8,6 +8,7 @@ import {
   matchesNumericFilter,
   matchesOptionFilter,
   OPTION_FILTERS,
+  TEXT_LABELS,
   defaultViewState,
   describeActiveFilters,
   viewStateFromQuery,
@@ -100,10 +101,15 @@ test('every filter has a text when it is on', () => {
   }
 });
 
-test('the page has a field for every filter with checkboxes', () => {
+test('the page has a field for every filter', () => {
   const table = readFileSync(new URL('./components/DataTable.vue', import.meta.url), 'utf8');
-  const fields = table.slice(table.indexOf('<div class="filters">'), table.indexOf('<div class="summary">'));
-  for (const key of Object.keys(OPTION_FILTERS)) assert.ok(fields.includes(`'${key}'`), key);
+  const fields = table.slice(table.indexOf('id="filter-fields"'), table.indexOf('<div class="summary">'));
+  assert.ok(fields.includes('in TEXT_LABELS"'));
+  assert.ok(fields.includes('in OPTION_FILTERS"'));
+  for (const key of Object.keys(defaultViewState().filters)) {
+    if (key in TEXT_LABELS || key in OPTION_FILTERS) continue;
+    assert.ok(fields.includes(`v-model="filters.${key}" v-model:comparison="${key}Comparison"`), key);
+  }
 });
 
 const nestRepo = { githubRepo: 'https://github.com/chrisjshull/homebridge-nest', githubStars: 774 };

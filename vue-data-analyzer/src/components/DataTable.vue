@@ -12,58 +12,28 @@
         <span v-if="activeFilters.length > 0" class="active-filters">{{ activeFilters.length === 1 ? 'Filter' : 'Filters' }}: <b>{{ activeFilters.join(' · ') }}</b></span>
       </div>
     </header>
-    <div class="filters">
+    <div :class="['filters', { 'filters-open': filtersOpen }]">
       <div class="filter-heading">
         <div>
-          <h2>Filters</h2>
+          <h2>Filters<span v-if="activeFilters.length > 0" class="filter-count">{{ activeFilters.length }} on</span></h2>
           <p>Combine fields to narrow the results.</p>
         </div>
-        <button type="button" @click="resetFilters">Clear all</button>
+        <div class="filter-buttons">
+          <button type="button" :disabled="activeFilters.length === 0" @click="resetFilters">Clear all</button>
+          <button type="button" class="filter-toggle" :aria-expanded="filtersOpen" aria-controls="filter-fields" @click="filtersOpen = !filtersOpen">{{ filtersOpen ? 'Hide' : 'Show' }}</button>
+        </div>
       </div>
-      <label :class="{ 'active-filter': filters.name }">Name: 
-        <input v-model="filters.name" placeholder="Filter by name" />
-      </label>
-      <label :class="{ 'active-filter': filters.description }">Description: 
-        <input v-model="filters.description" placeholder="Filter by description" />
-      </label>
-      <label :class="{ 'active-filter': filters.version }">Version: 
-        <input v-model="filters.version" placeholder="Filter by version" />
-      </label>
-      <label :class="{ 'active-filter': filters.owner }">Owner: 
-        <input v-model="filters.owner" placeholder="Filter by owner" />
-      </label>
-      <label :class="{ 'active-filter': filters.downloads !== '' }">npm Downloads — Last Week:
-        <select v-model="downloadsComparison">
-          <option value="equal">=</option>
-          <option value="greater">></option>
-          <option value="less">&lt;</option>
-        </select>
-        <input v-model.number="filters.downloads" type="number" min="0" step="1" placeholder="Filter weekly downloads" />
-      </label>
-      <label :class="{ 'active-filter': filters.githubStars !== '' }">GitHub Stars:
-        <select v-model="githubStarsComparison">
-          <option value="equal">=</option>
-          <option value="greater">></option>
-          <option value="less">&lt;</option>
-        </select>
-        <input v-model.number="filters.githubStars" type="number" min="0" step="1" placeholder="Filter by stars" />
-      </label>
-      <OptionFilter id="starDataQuality" v-model="filters.starDataQuality" v-bind="optionFilterProps('starDataQuality')" />
-      <label :class="{ 'active-filter': filters.created }">Created: 
-        <select v-model="createdComparison">
-          <option value="after">After</option>
-          <option value="before">Before</option>
-        </select>
-        <input type="date" v-model="filters.created" />
-      </label>
-      <label :class="{ 'active-filter': filters.lastUpdated }">Last Updated: 
-        <select v-model="lastUpdatedComparison">
-          <option value="after">After</option>
-          <option value="before">Before</option>
-        </select>
-        <input type="date" v-model="filters.lastUpdated" />
-      </label>
-      <OptionFilter v-for="key in ['homebridge2Compatibility', 'inProgram', 'certified', 'verified', 'coMaintained', 'transport']" :id="key" :key="key" v-model="filters[key]" v-bind="optionFilterProps(key)" />
+      <div id="filter-fields" class="filter-fields">
+        <label v-for="(label, key) in TEXT_LABELS" :key="key" :class="['filter-field', { 'active-filter': filters[key] }]">
+          <span>{{ label }}:</span>
+          <input v-model="filters[key]" placeholder="Contains…" />
+        </label>
+        <ComparisonFilter id="downloads" v-model="filters.downloads" v-model:comparison="downloadsComparison" label="npm Downloads / Week" type="number" placeholder="Number" :options="NUMBER_COMPARISONS" />
+        <ComparisonFilter id="githubStars" v-model="filters.githubStars" v-model:comparison="githubStarsComparison" label="GitHub Stars" type="number" placeholder="Number" :options="NUMBER_COMPARISONS" />
+        <ComparisonFilter id="created" v-model="filters.created" v-model:comparison="createdComparison" label="Created" type="date" :options="DATE_COMPARISONS" />
+        <ComparisonFilter id="lastUpdated" v-model="filters.lastUpdated" v-model:comparison="lastUpdatedComparison" label="Last Updated" type="date" :options="DATE_COMPARISONS" />
+        <OptionFilter v-for="(filter, key) in OPTION_FILTERS" :id="key" :key="key" v-model="filters[key]" v-bind="optionFilterProps(key)" />
+      </div>
     </div>
 
     <div class="summary">
@@ -145,6 +115,7 @@ import {
   matchesNumericFilter,
   matchesOptionFilter,
   OPTION_FILTERS,
+  TEXT_LABELS,
   viewStateFromQuery,
   viewStateToQuery,
 } from '../pluginFilters.js';
@@ -153,10 +124,21 @@ import { getPluginIcon } from '../pluginIcon.js';
 import { getPluginTransport } from '../pluginTransports.js';
 import { CERTIFICATION, getCertification } from '../certification.js';
 import defaultIcon from '../assets/hb-icon.png';
+import ComparisonFilter from './ComparisonFilter.vue';
 import OptionFilter from './OptionFilter.vue';
 
+const NUMBER_COMPARISONS = [
+  { value: 'equal', label: '=' },
+  { value: 'greater', label: '>' },
+  { value: 'less', label: '<' },
+];
+const DATE_COMPARISONS = [
+  { value: 'after', label: 'After' },
+  { value: 'before', label: 'Before' },
+];
+
 export default {
-  components: { OptionFilter },
+  components: { ComparisonFilter, OptionFilter },
   props: {
     plugins: {
       type: Array,
@@ -167,7 +149,13 @@ export default {
     return {
       // Filters and sorting start from the query string so links can share a filtered view
       ...viewStateFromQuery(window.location.search),
+      // Only for a phone: a wide screen always shows the filters
+      filtersOpen: false,
       CERTIFICATION,
+      DATE_COMPARISONS,
+      NUMBER_COMPARISONS,
+      OPTION_FILTERS,
+      TEXT_LABELS,
       defaultIcon,
       columns: [
         { key: 'name', label: 'Name' },
