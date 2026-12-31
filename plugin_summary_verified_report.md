@@ -1,4 +1,4 @@
-# Verified Plugins - Wed Dec 30 2026
+# Verified Plugins - Thu Dec 31 2026
 
 **Total Verified Plugins:** 793<br>
 **Homebridge 2 Ready:** 579
@@ -327,7 +327,7 @@
 | [homebridge-hap-homematic](https://www.npmjs.com/package/homebridge-hap-homematic) | Homebridge plugin for HomeMatic / HomematicIP devices on a CCU / OpenCCU, using XML-RPC only. | california444 | 2026-11-26T20:50:11.392Z | 214 | Supported |
 | [homebridge-harmony](https://www.npmjs.com/package/homebridge-harmony) | Publish your harmony activities as homekit accessories | Nicolas Dujardin | 2026-10-30T09:08:37.665Z | 621 | Supported |
 | [homebridge-harmony-home-control](https://www.npmjs.com/package/homebridge-harmony-home-control) | Control Hue lights and existing Homebridge accessories with a Logitech Harmony remote using one combined bridge. | klidec | 2026-11-06T19:08:15.052Z | 36 | Supported |
-| [homebridge-harvest-pod](https://www.npmjs.com/package/homebridge-harvest-pod) | See Harvest Pod tank charge, hot water and heating status in Apple Home and Harv. Local read-only dashboard and MCP. | O'Leary Good, LLC | 2026-12-27T19:59:26.047Z | 3347 | Supported |
+| [homebridge-harvest-pod](https://www.npmjs.com/package/homebridge-harvest-pod) | See Harvest Pod tank charge, hot water and heating status in Apple Home and Harv. Local read-only dashboard and MCP. | O'Leary Good, LLC | 2026-12-31T01:35:09.174Z | 3347 | Supported |
 | [homebridge-harvia-sauna](https://www.npmjs.com/package/homebridge-harvia-sauna) | Homebridge plugin for Harvia Fenix sauna control panels via the harvia.io cloud API | GodOSpoons | 2026-08-15T05:38:34.879Z | 24 | Supported |
 | [homebridge-hatch-baby-rest](https://www.npmjs.com/package/homebridge-hatch-baby-rest) | Homebridge plugin for Hatch Rest/Restore WiFi sound machines | dgreif | 2026-12-13T01:36:31.525Z | 353 | Supported |
 | [homebridge-health-monitor](https://www.npmjs.com/package/homebridge-health-monitor) | Homebridge plugin that monitors the Homebridge log file and exposes health anomalies through configurable HomeKit contact or leak sensors. | deadbone | 2026-12-17T06:52:03.674Z | 147 | Supported |
@@ -489,7 +489,7 @@
 | [homebridge-neptun-smart](https://www.npmjs.com/package/homebridge-neptun-smart) | Neptun Smart integration via ModBus RTU. | maxim-smirnov | 2022-05-11T12:24:08.811Z | 43 | Not ready |
 | [homebridge-ness-d16x](https://www.npmjs.com/package/homebridge-ness-d16x) | Homebridge plugin for Ness D8x / D16x | anekol | 2022-07-31T01:37:07.719Z | 41 | Not ready |
 | [homebridge-nest](https://www.npmjs.com/package/homebridge-nest) | Nest Thermostat, Protect and Lock plug-in for homebridge | chrisjshull | 2026-11-19T03:50:15.878Z | 674 | Supported |
-| [homebridge-nest-accfactory](https://www.npmjs.com/package/homebridge-nest-accfactory) | Homebridge support for Nest/Google devices including HomeKit Secure Video (HKSV) support for doorbells and cameras | n0rt0nthec4t | 2026-12-30T03:41:21.973Z | 1922 | Supported |
+| [homebridge-nest-accfactory](https://www.npmjs.com/package/homebridge-nest-accfactory) | Homebridge support for Nest/Google devices including HomeKit Secure Video (HKSV) support for doorbells and cameras | n0rt0nthec4t | 2026-12-30T23:29:41.819Z | 1922 | Supported |
 | [homebridge-netatmo-home-control](https://www.npmjs.com/package/homebridge-netatmo-home-control) | Homebridge plugin for Netatmo Home + Control (Legrand wiring devices: switches, dimmable lights, shutters) | barichon21000 | 2026-07-15T18:41:36.881Z | 41 | Not ready |
 | [homebridge-netro](https://www.npmjs.com/package/homebridge-netro) | Control Netro Spark, Sprite, Pixie and Stream watering zones and read Whisperer soil data from Apple Home. | Régis Jehl | 2026-08-25T18:02:27.484Z | 106 | Supported |
 | [homebridge-network-presence](https://www.npmjs.com/package/homebridge-network-presence) | Homebridge plugin that provides occupancy sensors for devices presence in your network | nitaybz | 2026-05-06T18:55:10.037Z | 113 | Supported |
@@ -512,7 +512,7 @@
 | [homebridge-omlet](https://www.npmjs.com/package/homebridge-omlet) | The Homebridge Omlet Coop plugin allows for easy control of the Omlet Smart Automatic Chicken Coop Door through HomeKit. Control both the coop door and light with this plugin. | cantcodewontcode | 2026-10-20T21:55:20.029Z | 105 | Supported |
 | [homebridge-omnik](https://www.npmjs.com/package/homebridge-omnik) | Add your Omnik-Inverter to Homekit | Jasper Seinhorst | 2025-01-27T14:43:35.040Z | 51 | Supported |
 | [homebridge-omnilink-platform](https://www.npmjs.com/package/homebridge-omnilink-platform) | Homebridge Plugin for HAI/Leviton Omni series Security & Home Automation Systems | mantorok | 2026-09-06T06:07:01.217Z | 209 | Supported |
-| [homebridge-omnilogic-pool](https://www.npmjs.com/package/homebridge-omnilogic-pool) | Homebridge plugin for the Hayward OmniLogic pool/spa controller. | kzaky | 2026-12-30T19:12:22.267Z | 47 | Supported |
+| [homebridge-omnilogic-pool](https://www.npmjs.com/package/homebridge-omnilogic-pool) | Hayward OmniLogic pool and spa in Apple Home. Sign in with your OmniLogic email; no controller IP address needed. | kzaky | 2026-12-31T00:06:23.139Z | 47 | Supported |
 | [homebridge-ondilo-ico](https://www.npmjs.com/package/homebridge-ondilo-ico) | Homebridge plugin for the Ondilo ICO pool and spa probe: temperature, pH, ORP, salinity and battery in Apple Home. | Mash Media | 2026-08-25T18:02:29.325Z | 76 | Supported |
 | [homebridge-open-sesame](https://www.npmjs.com/package/homebridge-open-sesame) | Homebridge plugin for sesame locks. | yasuoza | 2022-05-21T23:06:39.349Z | 103 | Not ready |
 | [homebridge-openclaw](https://www.npmjs.com/package/homebridge-openclaw) | Expose a REST API so OpenClaw agents can list and control HomeKit devices via Homebridge. | davidevp | 2026-02-20T04:34:41.560Z | 42 | Not ready |

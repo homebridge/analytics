@@ -8,6 +8,7 @@ And some static reports
 
 * [By npm Downloads in the last week](./plugin_summary_downloads_report.md)
 * [By Release in the last 12 months](./plugin_summary_release_report.md)
+* [All plugins in the Certified by Homebridge program](./plugin_summary_program_report.md)
 * [All verified plugins](./plugin_summary_verified_report.md)
 
 ## Linking to a filtered view
@@ -30,9 +31,11 @@ The site reads its filters and sorting from the query string, and updates the UR
 | `transport` | `HAP`, `Matter`, `HAP + Matter` | |
 | `inProgram` | `true`, `false`: is the plugin in the [Certified by Homebridge](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge) program | |
 | `certified` | `true`, `false` | |
-| `starDataQuality` | `potential-mismatch` | |
+| `starDataQuality` | `potential-mismatch`, `no-mismatch` | |
 | `sort` | `name`, `description`, `version`, `owner`, `downloads`, `githubStars`, `created`, `lastUpdated`, `homebridge2Compatibility`, `certified`, `verified`, `transport` | |
 | `order` | `desc`; anything else sorts ascending | |
+
+`verified`, `homebridge2Compatibility`, `transport`, `inProgram`, `certified` and `starDataQuality` take one value or several, separated by commas: a plugin is shown if it matches one of them. Without the parameter, all options are checked. With `none`, no option is checked and no plugin is shown.
 
 Values with spaces or `+` must be URL-encoded, e.g. `Not%20ready` or `HAP%20%2B%20Matter`.
 
@@ -40,6 +43,7 @@ Examples:
 
 * [Certified plugins](https://developers.homebridge.io/analytics/?certified=true): `?certified=true`
 * [Plugins awaiting certification, most downloaded first](https://developers.homebridge.io/analytics/?inProgram=true&certified=false&sort=downloads&order=desc): `?inProgram=true&certified=false&sort=downloads&order=desc`
+* [Plugins that support Matter, with or without HAP](https://developers.homebridge.io/analytics/?transport=Matter,HAP%20%2B%20Matter): `?transport=Matter,HAP%20%2B%20Matter`
 * [Verified plugins](https://developers.homebridge.io/analytics/?verified=true): `?verified=true`
 * [Verified plugins not ready for Homebridge 2, most downloaded first](https://developers.homebridge.io/analytics/?verified=true&homebridge2Compatibility=Not%20ready&sort=downloads&order=desc): `?verified=true&homebridge2Compatibility=Not%20ready&sort=downloads&order=desc`
 * [More than 100 downloads last week, updated since 2026-01-01](https://developers.homebridge.io/analytics/?downloads=100&downloadsComparison=greater&lastUpdated=2026-01-01): `?downloads=100&downloadsComparison=greater&lastUpdated=2026-01-01`
@@ -59,5 +63,7 @@ GitHub star counts are cached in `homebridge_plugins.json` and refreshed increme
 npm download counts for unscoped packages use bulk requests. Because npm does not support scoped packages in bulk lookups, scoped counts are cached and refreshed incrementally (100 per run by default). Transient failures are retried, and cached counts are retained if npm rate-limits the collector. Set `NPM_SCOPED_DOWNLOAD_REQUEST_LIMIT`, `NPM_DOWNLOAD_REFRESH_DAYS`, or `NPM_DOWNLOAD_REQUEST_DELAY_MS` to override those defaults.
 
 The `inProgram`, `certified` and `verified` fields come from [`certified-program.json`](https://github.com/homebridge/plugins/blob/latest/certified-program.json) in `homebridge/plugins`. A plugin is certified when nothing is `open` for it. That file changes several times a day, and this site reads it once a day. If it cannot be read, the values from the previous run are kept.
+
+The `icon` field comes from [`plugin-icons.json`](https://github.com/homebridge/plugins/blob/latest/plugin-icons.json) in the same repository. The page loads the icons from there, and shows the Homebridge logo for a plugin without one.
 
 The production collector paginates through all Homebridge plugins reported by npm, deduplicates package names, and stops if npm repeats a page. Set `PLUGIN_LIMIT` to a positive number only when a smaller local test run is desired. `MAX_PLUGIN_SEARCH_PAGES` defaults to 100 as a defensive safeguard against upstream pagination failures.

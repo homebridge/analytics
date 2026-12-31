@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { addGithubStars, addMissingVerifiedPlugins, addMovedTo, assertDiscoveryComplete, buildCollectionSummary, discoverHomebridgePlugins, extractGithubRepo, getDownloadMetrics, getHomebridgeNamedPackages, getHomebridgePlugins, getMovedPlugins, getNpmLastWeekDownloads, getReleaseDownloads, hasHomebridgePluginKeyword, resolveMovedPlugins, resolveRepository, searchHomebridgePlugins, selectHomebridgePlugins } from './extractAndStorePluginData.mjs';
+import { addGithubStars, addIcons, addMissingVerifiedPlugins, addMovedTo, assertDiscoveryComplete, buildCollectionSummary, discoverHomebridgePlugins, extractGithubRepo, getDownloadMetrics, getHomebridgeNamedPackages, getHomebridgePlugins, getMovedPlugins, getNpmLastWeekDownloads, getPluginIcons, getReleaseDownloads, hasHomebridgePluginKeyword, resolveMovedPlugins, resolveRepository, searchHomebridgePlugins, selectHomebridgePlugins } from './extractAndStorePluginData.mjs';
 import { getPluginTransport } from '../vue-data-analyzer/src/pluginTransports.js';
 
 test('extractGithubRepo supports common npm repository formats', () => {
@@ -436,6 +436,28 @@ test('assertDiscoveryComplete fails when fewer plugins are found than npm report
   assert.doesNotThrow(() => assertDiscoveryComplete(6068, 5915, Infinity));
   assert.doesNotThrow(() => assertDiscoveryComplete(10, 5915, 10));
   assert.doesNotThrow(() => assertDiscoveryComplete(10, null, Infinity));
+});
+
+test('addIcons sets the icon only on plugins that have one', async () => {
+  const fetchFn = async () => ({ ok: true, json: async () => ({ 'homebridge-a': 'icons/homebridge-a.png', 'homebridge-b': 'https://example.com/b.png' }) });
+  const plugins = [{ name: 'homebridge-a' }, { name: 'homebridge-b' }, { name: 'homebridge-c' }];
+  addIcons(plugins, await getPluginIcons(new Map(), { fetchFn }));
+
+  assert.deepEqual(plugins, [{ name: 'homebridge-a', icon: 'icons/homebridge-a.png' }, { name: 'homebridge-b' }, { name: 'homebridge-c' }]);
+});
+
+test('getPluginIcons keeps the icons of the previous run when the list cannot be read', async () => {
+  const previous = new Map([
+    ['homebridge-a', { name: 'homebridge-a', icon: 'icons/homebridge-a.png' }],
+    ['homebridge-b', { name: 'homebridge-b' }],
+  ]);
+  for (const fetchFn of [
+    async () => ({ ok: false, status: 503, statusText: 'Service Unavailable' }),
+    async () => ({ ok: true, json: async () => ({}) }),
+    async () => { throw new Error('network down'); },
+  ]) {
+    assert.deepEqual([...await getPluginIcons(previous, { fetchFn })], [['homebridge-a', 'icons/homebridge-a.png']]);
+  }
 });
 
 test('a failed request reports the reason', async (t) => {

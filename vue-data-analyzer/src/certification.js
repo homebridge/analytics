@@ -12,8 +12,3 @@ export function getCertification(plugin) {
   if (plugin.certified) return 'certified';
   return plugin.inProgram ? 'awaiting' : 'not-checked';
 }
-
-// An unknown value matches neither "true" nor "false"
-export function matchesBooleanFilter(value, filterValue) {
-  return filterValue === '' || (typeof value === 'boolean' && String(value) === filterValue);
-}
