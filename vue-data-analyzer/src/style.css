@@ -194,6 +194,7 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.035em;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
+.option-hint { margin: 0; padding: 7px; color: var(--muted); font-weight: 500; }
 .option-list label { display: flex; align-items: center; gap: 8px; border-radius: 5px; padding: 7px; cursor: pointer; }
 .option-list label:hover { background: var(--accent-soft); }
 .option-list .option-all { margin-bottom: 4px; border-bottom: 1px solid var(--border); border-radius: 5px 5px 0 0; }

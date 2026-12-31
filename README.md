@@ -31,11 +31,12 @@ The site reads its filters and sorting from the query string, and updates the UR
 | `transport` | `HAP`, `Matter`, `HAP + Matter` | |
 | `inProgram` | `true`, `false`: is the plugin in the [Certified by Homebridge](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge) program | |
 | `certified` | `true`, `false` | |
+| `coMaintained` | `true`, `false`: is the plugin [co-maintained with Homebridge](https://github.com/homebridge/plugins/wiki/Co-maintained-with-Homebridge). Its name starts with `@homebridge-plugins/`, and it has not moved to a new name | |
 | `starDataQuality` | `potential-mismatch`: the stars may be for another project (⚠), `no-mismatch` | |
 | `sort` | `name`, `description`, `version`, `owner`, `downloads`, `githubStars`, `created`, `lastUpdated`, `homebridge2Compatibility`, `certified`, `verified`, `transport` | |
 | `order` | `desc`; anything else sorts ascending | |
 
-`verified`, `homebridge2Compatibility`, `transport`, `inProgram`, `certified` and `starDataQuality` take one value or several, separated by commas: a plugin is shown if it matches one of them. Without the parameter, all options are checked. With `none`, no option is checked and no plugin is shown.
+`verified`, `homebridge2Compatibility`, `transport`, `inProgram`, `certified`, `coMaintained` and `starDataQuality` take one value or several, separated by commas: a plugin is shown if it matches one of them. Without the parameter, all options are checked. With `none`, no option is checked and no plugin is shown.
 
 Values with spaces or `+` must be URL-encoded, e.g. `Not%20ready` or `HAP%20%2B%20Matter`.
 
@@ -43,6 +44,7 @@ Examples:
 
 * [Certified plugins](https://developers.homebridge.io/analytics/?certified=true): `?certified=true`
 * [Plugins awaiting certification, most downloaded first](https://developers.homebridge.io/analytics/?inProgram=true&certified=false&sort=downloads&order=desc): `?inProgram=true&certified=false&sort=downloads&order=desc`
+* [Co-maintained plugins](https://developers.homebridge.io/analytics/?coMaintained=true): `?coMaintained=true`
 * [Plugins that support Matter, with or without HAP](https://developers.homebridge.io/analytics/?transport=Matter,HAP%20%2B%20Matter): `?transport=Matter,HAP%20%2B%20Matter`
 * [Verified plugins](https://developers.homebridge.io/analytics/?verified=true): `?verified=true`
 * [Verified plugins not ready for Homebridge 2, most downloaded first](https://developers.homebridge.io/analytics/?verified=true&homebridge2Compatibility=Not%20ready&sort=downloads&order=desc): `?verified=true&homebridge2Compatibility=Not%20ready&sort=downloads&order=desc`

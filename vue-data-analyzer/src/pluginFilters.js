@@ -28,7 +28,14 @@ export function compareStarDataQuality(a, b) {
   return Number(getStarWarning(a) !== null) - Number(getStarWarning(b) !== null);
 }
 
-// The filters with a list of checkboxes. `getValue` gives the option that a plugin belongs to
+// The author and the Homebridge team maintain these plugins together. The name shows it, as only the team can add a plugin
+// to this npm organization. An old name of a plugin that moved does not count: the new name has its own row.
+export function isCoMaintained(plugin) {
+  return plugin.name.startsWith('@homebridge-plugins/') && !plugin.movedTo;
+}
+
+// The filters with a list of checkboxes. `getValue` gives the option that a plugin belongs to,
+// and `hint` is a short text above the options
 export const OPTION_FILTERS = {
   starDataQuality: {
     label: 'Star Data Quality',
@@ -70,6 +77,15 @@ export const OPTION_FILTERS = {
       { value: 'false', label: 'Not Verified' },
     ],
     getValue: plugin => String(plugin.verified),
+  },
+  coMaintained: {
+    label: 'Co-maintained',
+    hint: 'Maintained together by the author and the Homebridge team.',
+    options: [
+      { value: 'true', label: 'Co-maintained' },
+      { value: 'false', label: 'Not Co-maintained' },
+    ],
+    getValue: plugin => String(isCoMaintained(plugin)),
   },
   transport: {
     label: 'Transport',
@@ -124,6 +140,7 @@ export function defaultViewState() {
       inProgram: allOptions('inProgram'),
       certified: allOptions('certified'),
       verified: allOptions('verified'),
+      coMaintained: allOptions('coMaintained'),
       transport: allOptions('transport'),
     },
     downloadsComparison: 'equal',

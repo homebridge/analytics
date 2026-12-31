@@ -62,7 +62,7 @@
         </select>
         <input type="date" v-model="filters.lastUpdated" />
       </label>
-      <OptionFilter v-for="key in ['homebridge2Compatibility', 'inProgram', 'certified', 'verified', 'transport']" :id="key" :key="key" v-model="filters[key]" v-bind="optionFilterProps(key)" />
+      <OptionFilter v-for="key in ['homebridge2Compatibility', 'inProgram', 'certified', 'verified', 'coMaintained', 'transport']" :id="key" :key="key" v-model="filters[key]" v-bind="optionFilterProps(key)" />
     </div>
 
     <div class="summary">
@@ -276,8 +276,8 @@ export default {
       Object.assign(this, defaultViewState());
     },
     optionFilterProps(key) {
-      const { label, options } = OPTION_FILTERS[key];
-      return { label, options };
+      const { label, hint, options } = OPTION_FILTERS[key];
+      return { label, hint, options };
     },
     getSortValue(plugin) {
       switch (this.sortKey) {

@@ -51,6 +51,39 @@ test('missing data matches no single option, but does show when all options are 
   }
 });
 
+test('the co-maintained filter shows the plugins of the Homebridge Plugins organization, without old names', () => {
+  const govee = { name: '@homebridge-plugins/homebridge-govee' };
+  const oldName = { name: '@homebridge-plugins/homebridge-lutron-caseta-leap', movedTo: '@homebridge-plugins/homebridge-lutron' };
+  const others = [
+    { name: 'homebridge-govee', movedTo: '@homebridge-plugins/homebridge-govee' },
+    { name: '@homebridge-plugins-other/homebridge-x' },
+    { name: 'homebridge-plugins-x' },
+    { name: '@someone/homebridge-plugins' },
+  ];
+  const shown = checked => [govee, oldName, ...others].filter(plugin => matchesOptionFilter(plugin, 'coMaintained', checked));
+
+  assert.deepEqual(shown(['true']), [govee]);
+  assert.deepEqual(shown(['false']), [oldName, ...others]);
+  assert.deepEqual(shown(['true', 'false']), [govee, oldName, ...others]);
+});
+
+test('the co-maintained filter can be linked, and old links without it still show everything', () => {
+  const state = viewStateFromQuery('?coMaintained=true');
+  assert.deepEqual(state.filters.coMaintained, ['true']);
+  assert.equal(viewStateToQuery(state), 'coMaintained=true');
+
+  const old = viewStateFromQuery('?name=%40homebridge-plugins%2F');
+  assert.deepEqual(old.filters.coMaintained, ['true', 'false']);
+  assert.equal(old.filters.name, '@homebridge-plugins/');
+  assert.equal(viewStateToQuery(old), 'name=%40homebridge-plugins%2F');
+});
+
+test('the page has a field for every filter with checkboxes', () => {
+  const table = readFileSync(new URL('./components/DataTable.vue', import.meta.url), 'utf8');
+  const fields = table.slice(table.indexOf('<div class="filters">'), table.indexOf('<div class="summary">'));
+  for (const key of Object.keys(OPTION_FILTERS)) assert.ok(fields.includes(`'${key}'`), key);
+});
+
 const nestRepo = { githubRepo: 'https://github.com/chrisjshull/homebridge-nest', githubStars: 774 };
 
 test('the star warning names the plugin that the stars belong to', () => {
