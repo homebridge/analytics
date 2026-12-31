@@ -26,6 +26,9 @@ const GITHUB_STAR_REFRESH_DAYS = Number(process.env.GITHUB_STAR_REFRESH_DAYS || 
 const GITHUB_STAR_REQUEST_LIMIT = Number(process.env.GITHUB_STAR_REQUEST_LIMIT || 4000);
 const GITHUB_STAR_CONCURRENCY = Number(process.env.GITHUB_STAR_CONCURRENCY || 5);
 const githubLimit = pLimit(GITHUB_STAR_CONCURRENCY);
+const REPO_CHECK_REFRESH_DAYS = Number(process.env.REPO_CHECK_REFRESH_DAYS || 7);
+const REPO_CHECK_REQUEST_LIMIT = Number(process.env.REPO_CHECK_REQUEST_LIMIT || 1500);
+const repoCheckLimit = pLimit(Number(process.env.REPO_CHECK_CONCURRENCY || 5));
 const NPM_SCOPED_DOWNLOAD_REQUEST_LIMIT = Number(process.env.NPM_SCOPED_DOWNLOAD_REQUEST_LIMIT || 100);
 const NPM_DOWNLOAD_REFRESH_DAYS = Number(process.env.NPM_DOWNLOAD_REFRESH_DAYS || 7);
 const NPM_DOWNLOAD_REQUEST_DELAY_MS = Number(process.env.NPM_DOWNLOAD_REQUEST_DELAY_MS || 1000);
@@ -180,6 +183,140 @@ export async function addGithubStars(plugins, previousPlugins = new Map(), optio
       }
     } catch (error) {
       console.error(`Error fetching GitHub stars for ${repo.key}: ${error.message}`);
+    }
+  })));
+
+  return plugins;
+}
+
+// Fetch a package.json from the default branch of a repository. Gives null if there is no such file, and {} if it
+// cannot be used. Every other problem throws, because a failed request says nothing about the repository.
+async function fetchRepoPackageJson(repo, directory) {
+  const path = [...directory.split('/').filter(Boolean), 'package.json'].map(encodeURIComponent).join('/');
+  const response = await fetch(`https://raw.githubusercontent.com/${repo.owner}/${repo.repo}/HEAD/${path}`, {
+    signal: AbortSignal.timeout(10000),
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw Object.assign(new Error(`${response.status} ${response.statusText}`), { status: response.status });
+
+  const text = await response.text();
+  try {
+    const data = JSON.parse(text.replace(/^\uFEFF/, ''));
+    return data && typeof data === 'object' ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+function lowerCase(value) {
+  return typeof value === 'string' ? value.toLowerCase() : '';
+}
+
+function baseName(packageName) {
+  return packageName.split('/').pop();
+}
+
+// The folders in which a repository with several packages can have this plugin
+function getPackageDirectories(plugin, rootPackage) {
+  const name = baseName(plugin.name);
+  const workspaces = Array.isArray(rootPackage?.workspaces) ? rootPackage.workspaces : rootPackage?.workspaces?.packages;
+  const directories = [
+    plugin.repository?.directory,
+    ...(Array.isArray(workspaces) ? workspaces : [])
+      .filter(workspace => typeof workspace === 'string')
+      .slice(0, 10)
+      .map(workspace => workspace.replace(/\*+\/?$/, name)),
+    `packages/${name}`,
+    `plugins/${name}`,
+    name,
+  ];
+  return [...new Set(directories
+    .filter(directory => typeof directory === 'string' && !/[*!]|\.\./.test(directory))
+    .map(directory => directory.replace(/^[./]+|\/+$/g, ''))
+    .filter(Boolean))];
+}
+
+// Look for the plugin in its linked repository. Gives undefined if there is nothing to warn about, the name of another
+// plugin if the repository belongs to that one, and null if the plugin was not found but the owner is not clear.
+export async function findRepoPackage(plugin, repo, knownPlugins, getPackageJson) {
+  const accepted = [plugin.name, plugin.movedTo].filter(Boolean).map(lowerCase);
+  const rootPackage = await getPackageJson(repo, '');
+  if (accepted.includes(lowerCase(rootPackage?.name))) return undefined;
+
+  const found = [];
+  for (const directory of getPackageDirectories(plugin, rootPackage)) {
+    const data = await getPackageJson(repo, directory);
+    if (accepted.includes(lowerCase(data?.name))) return undefined;
+    if (data) found.push(data);
+  }
+
+  // The stars of a repository by the same person are for their own work, often under an older or newer name
+  const maintainers = (plugin.maintainers || []).map(lowerCase);
+  const scope = plugin.name.startsWith('@') ? plugin.name.slice(1).split('/')[0] : null;
+  if ([...maintainers, lowerCase(scope)].includes(repo.owner.toLowerCase())) return undefined;
+
+  // Only name a plugin from our own list, and never the main package of a repository with several packages
+  const other = rootPackage?.workspaces ? undefined : [rootPackage, ...found]
+    .map(data => knownPlugins.get(lowerCase(data?.name)))
+    .find(Boolean);
+  if (other) {
+    return (other.maintainers || []).some(name => maintainers.includes(lowerCase(name))) ? undefined : other.name;
+  }
+
+  return repo.repo.toLowerCase() === baseName(plugin.name).toLowerCase() ? undefined : null;
+}
+
+// Find the plugins whose GitHub stars are for another project, and save the result as `repoPackage`, see findRepoPackage.
+// A plugin without `repoCheckedAt` was not checked yet.
+export async function addRepoPackages(plugins, previousPlugins = new Map(), options = {}) {
+  const fetchPackageJson = options.fetchPackageJson || fetchRepoPackageJson;
+  const requestLimit = options.requestLimit ?? REPO_CHECK_REQUEST_LIMIT;
+  const knownPlugins = new Map(plugins.map(plugin => [plugin.name.toLowerCase(), plugin]));
+  const queue = [];
+
+  for (const plugin of plugins) {
+    const repo = extractGithubRepo(plugin.repository);
+    if (!repo || !Number.isInteger(plugin.githubStars)) continue;
+
+    const previous = previousPlugins.get(plugin.name);
+    const isSame = previous?.githubRepo?.toLowerCase() === repo.url.toLowerCase() && previous.movedTo === plugin.movedTo;
+    if (isSame && previous.repoCheckedAt) {
+      plugin.repoCheckedAt = previous.repoCheckedAt;
+      if (previous.repoPackage !== undefined) plugin.repoPackage = previous.repoPackage;
+    }
+    if (!isTimestampFresh(plugin.repoCheckedAt, REPO_CHECK_REFRESH_DAYS)) queue.push({ plugin, repo });
+  }
+
+  // First the plugins that were never checked, those with the most stars at the top, and then the oldest results
+  queue.sort((a, b) =>
+    (Date.parse(a.plugin.repoCheckedAt) || 0) - (Date.parse(b.plugin.repoCheckedAt) || 0)
+    || b.plugin.githubStars - a.plugin.githubStars
+  );
+  const selected = queue.slice(0, Math.max(0, requestLimit));
+  console.log(`Repository packages: checking ${selected.length} plugins (${queue.length} stale or missing)`);
+
+  // Plugins can share a repository, so read each file once
+  const files = new Map();
+  const getPackageJson = (repo, directory) => {
+    const key = `${repo.key}/${directory}`;
+    if (!files.has(key)) files.set(key, fetchPackageJson(repo, directory));
+    return files.get(key);
+  };
+
+  let refused = false;
+  await Promise.all(selected.map(({ plugin, repo }) => repoCheckLimit(async () => {
+    if (refused) return;
+    try {
+      const repoPackage = await findRepoPackage(plugin, repo, knownPlugins, getPackageJson);
+      if (repoPackage === undefined) delete plugin.repoPackage;
+      else plugin.repoPackage = repoPackage;
+      plugin.repoCheckedAt = new Date().toISOString().slice(0, 10);
+    } catch (error) {
+      console.error(`Error checking the package in ${repo.key} for ${plugin.name}: ${error.message}`);
+      if ([403, 429].includes(error.status) && !refused) {
+        refused = true;
+        console.warn('GitHub refuses more requests; the other repositories are checked in the next run');
+      }
     }
   })));
 
@@ -754,6 +891,8 @@ export function buildCollectionSummary(run) {
   lines.push(`| npm weekly downloads refreshed this run | ${downloadsRefreshed} |`);
   lines.push(`| Total npm weekly downloads | ${weeklyDownloads.toLocaleString('en-US')} |`);
   lines.push(`| With GitHub star count | ${valid.filter(plugin => Number.isInteger(plugin.githubStars)).length} |`);
+  lines.push(`| Repository checked for the plugin | ${valid.filter(plugin => plugin.repoCheckedAt).length} |`);
+  lines.push(`| With a warning about the stars | ${valid.filter(plugin => plugin.repoPackage !== undefined).length} |`);
   lines.push('');
 
   lines.push('### Changes since previous run', '');
@@ -834,6 +973,7 @@ async function collectPluginData(previousPlugins, run) {
   fs.writeFileSync('../allPluginNames.json', JSON.stringify(allPluginNames, null, 2));
   fs.writeFileSync('../githubDownload.json', JSON.stringify(githubDownloads, null, 2));
   await addGithubStars(pluginsWithDetails, previousPlugins);
+  await addRepoPackages(pluginsWithDetails, previousPlugins);
 
   // Write the collected data to a JSON file
   fs.writeFileSync('../homebridge_plugins.json', JSON.stringify(pluginsWithDetails, null, 2));

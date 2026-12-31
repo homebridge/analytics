@@ -14,23 +14,18 @@ export function getWeeklyNpmDownloads(plugin) {
   return Number.isInteger(plugin?.npmDownloads) ? plugin.npmDownloads : plugin?.downloads;
 }
 
-function comparableName(value) {
-  return String(value || '')
-    .split('/').pop()
-    .replace(/\.git$/i, '')
-    .toLowerCase();
-}
+// The text of the warning for stars that are not for this plugin, or null. The data script looks for the plugin in its
+// linked repository: `repoPackage` is the plugin found there instead, or null if it is not clear whose repository it is.
+export function getStarWarning(plugin) {
+  if (!Number.isInteger(plugin?.githubStars) || plugin.repoPackage === undefined) return null;
 
-export function hasPotentialGithubMismatch(plugin) {
-  if (!Number.isInteger(plugin?.githubStars) || !plugin?.githubRepo) return false;
-
-  const packageName = comparableName(plugin.name);
-  const repositoryName = comparableName(plugin.githubRepo);
-  return Boolean(packageName && repositoryName && packageName !== repositoryName);
+  return plugin.repoPackage
+    ? `These stars belong to ${plugin.repoPackage}, not to this plugin.`
+    : 'We could not find this plugin in the linked repository. These stars may belong to another project.';
 }
 
 export function compareStarDataQuality(a, b) {
-  return Number(hasPotentialGithubMismatch(a)) - Number(hasPotentialGithubMismatch(b));
+  return Number(getStarWarning(a) !== null) - Number(getStarWarning(b) !== null);
 }
 
 // The filters with a list of checkboxes. `getValue` gives the option that a plugin belongs to
@@ -38,10 +33,10 @@ export const OPTION_FILTERS = {
   starDataQuality: {
     label: 'Star Data Quality',
     options: [
-      { value: 'potential-mismatch', label: 'Potential Repository Mismatch' },
-      { value: 'no-mismatch', label: 'No Mismatch Found' },
+      { value: 'potential-mismatch', label: 'Stars May Be for Another Project' },
+      { value: 'no-mismatch', label: 'No Problem Found' },
     ],
-    getValue: plugin => (hasPotentialGithubMismatch(plugin) ? 'potential-mismatch' : 'no-mismatch'),
+    getValue: plugin => (getStarWarning(plugin) ? 'potential-mismatch' : 'no-mismatch'),
   },
   homebridge2Compatibility: {
     label: 'Homebridge 2.0 Ready',

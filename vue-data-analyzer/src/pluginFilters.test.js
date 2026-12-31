@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
-  hasPotentialGithubMismatch,
   compareStarDataQuality,
+  getStarWarning,
   getWeeklyNpmDownloads,
   matchesNumericFilter,
   matchesOptionFilter,
@@ -50,54 +51,53 @@ test('missing data matches no single option, but does show when all options are 
   }
 });
 
-test('hasPotentialGithubMismatch requires the npm and GitHub names to match', () => {
-  assert.equal(hasPotentialGithubMismatch({
-    name: 'homebridge-rocket-smart-home-ui',
-    githubRepo: 'https://github.com/oznu/homebridge-config-ui-x',
-    githubStars: 2793,
-  }), true);
-  assert.equal(hasPotentialGithubMismatch({
-    name: 'homebridge-vesync-client',
-    githubRepo: 'https://github.com/npm/cli',
-    githubStars: 10082,
-  }), true);
-  assert.equal(hasPotentialGithubMismatch({
-    name: 'homebridge-ring',
-    githubRepo: 'https://github.com/dgreif/ring',
-    githubStars: 1519,
-  }), true);
+const nestRepo = { githubRepo: 'https://github.com/chrisjshull/homebridge-nest', githubStars: 774 };
+
+test('the star warning names the plugin that the stars belong to', () => {
+  assert.equal(
+    getStarWarning({ name: '@ethan021/homebridge-nest', ...nestRepo, repoPackage: 'homebridge-nest' }),
+    'These stars belong to homebridge-nest, not to this plugin.'
+  );
 });
 
-test('hasPotentialGithubMismatch allows exact names, including scoped npm packages', () => {
-  assert.equal(hasPotentialGithubMismatch({
-    name: 'homebridge-camera-ffmpeg',
-    githubRepo: 'https://github.com/Sunoo/homebridge-camera-ffmpeg',
-    githubStars: 1116,
-  }), false);
-  assert.equal(hasPotentialGithubMismatch({
-    name: '@homebridge-plugins/homebridge-camera-ffmpeg',
-    githubRepo: 'https://github.com/homebridge-plugins/homebridge-camera-ffmpeg',
-    githubStars: 1116,
-  }), false);
-  assert.equal(hasPotentialGithubMismatch({ name: 'homebridge-example' }), false);
+test('the star warning names no other plugin when it is not clear', () => {
+  assert.equal(
+    getStarWarning({ name: 'homebridge-flo', githubRepo: 'https://github.com/homebridge/homebridge-examples', githubStars: 92, repoPackage: null }),
+    'We could not find this plugin in the linked repository. These stars may belong to another project.'
+  );
 });
 
-test('the star data quality filter separates potential mismatches from the other plugins', () => {
-  const mismatch = { name: 'homebridge-example', githubRepo: 'https://github.com/unrelated/project', githubStars: 100 };
+test('there is no star warning for a plugin that is in its repository, not checked yet, or without stars', () => {
+  const ring = { name: 'homebridge-ring', githubRepo: 'https://github.com/dgreif/ring', githubStars: 1561 };
+  assert.equal(getStarWarning({ ...ring, repoCheckedAt: '2026-12-31' }), null);
+  assert.equal(getStarWarning(ring), null);
+  assert.equal(getStarWarning({ name: 'homebridge-gone', githubRepo: 'https://github.com/a/b', githubStars: null, repoPackage: 'homebridge-b' }), null);
+  assert.equal(getStarWarning({ name: 'homebridge-example' }), null);
+});
+
+test('the page shows the star warning as text only, and asks nobody for a review', () => {
+  const table = readFileSync(new URL('./components/DataTable.vue', import.meta.url), 'utf8');
+  assert.match(table, /v-if="getStarWarning\(plugin\)"[^>]*:title="getStarWarning\(plugin\)"/);
+  assert.doesNotMatch(table, /v-html|requires review/);
+});
+
+test('the star data quality filter separates the plugins with a warning from the others', () => {
+  const copy = { name: 'homebridge-nest-lock', ...nestRepo, repoPackage: 'homebridge-nest' };
+  const unclear = { name: 'homebridge-flo', githubStars: 92, repoPackage: null };
   const other = { name: 'homebridge-example' };
-  const shown = checked => [mismatch, other].filter(plugin => matchesOptionFilter(plugin, 'starDataQuality', checked));
+  const shown = checked => [copy, unclear, other].filter(plugin => matchesOptionFilter(plugin, 'starDataQuality', checked));
 
-  assert.deepEqual(shown(['potential-mismatch']), [mismatch]);
+  assert.deepEqual(shown(['potential-mismatch']), [copy, unclear]);
   assert.deepEqual(shown(['no-mismatch']), [other]);
-  assert.deepEqual(shown(['potential-mismatch', 'no-mismatch']), [mismatch, other]);
+  assert.deepEqual(shown(['potential-mismatch', 'no-mismatch']), [copy, unclear, other]);
 });
 
-test('compareStarDataQuality places mismatches after matching repositories', () => {
-  const matching = { name: 'homebridge-example', githubRepo: 'https://github.com/user/homebridge-example', githubStars: 10 };
-  const mismatch = { name: 'homebridge-copy', githubRepo: 'https://github.com/user/homebridge-example', githubStars: 1000 };
-  assert.ok(compareStarDataQuality(matching, mismatch) < 0);
-  assert.ok(compareStarDataQuality(mismatch, matching) > 0);
-  assert.equal(compareStarDataQuality(matching, matching), 0);
+test('compareStarDataQuality places plugins with a warning last', () => {
+  const original = { name: 'homebridge-nest', ...nestRepo, githubStars: 10 };
+  const copy = { name: '@ethan021/homebridge-nest', ...nestRepo, repoPackage: 'homebridge-nest' };
+  assert.ok(compareStarDataQuality(original, copy) < 0);
+  assert.ok(compareStarDataQuality(copy, original) > 0);
+  assert.equal(compareStarDataQuality(original, original), 0);
 });
 
 test('viewStateFromQuery reads filters, comparisons and sorting', () => {
