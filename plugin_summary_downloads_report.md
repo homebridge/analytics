@@ -1,4 +1,4 @@
-# Plugin Summary Report (Based on npm Downloads Last Week) - Wed Dec 30 2026
+# Plugin Summary Report (Based on npm Downloads Last Week) - Thu Dec 31 2026
 
 **Filters Applied:**
 - In the Certified by Homebridge program: true
