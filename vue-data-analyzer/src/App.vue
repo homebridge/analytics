@@ -39,7 +39,7 @@ export default {
       this.loading = true;
       this.error = '';
       try {
-        const response = await fetch('https://developers.homebridge.io/analytics/homebridge_plugins.json');
+        const response = await fetch('https://developers.homebridge.io/analytics/homebridge_plugins.json', { cache: 'no-cache' });
         if (!response.ok) {
           throw new Error(`The analytics service returned ${response.status}.`);
         }
