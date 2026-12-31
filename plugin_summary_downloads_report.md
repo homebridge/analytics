@@ -12,9 +12,9 @@
 | ---- | ----- | -------------- | --------- | -------- | ------------------- |
 | @0x5e/homebridge-tuya-platform | 0x5e | 2026-04-16T15:43:50.241Z | 825 | false | Not ready |
 | @busse/homebridge-pluggit | undefined | 2022-09-25T11:02:09.802Z | 108 | false | Not ready |
-| @danielgindi/homebridge-bcp-charger | Daniel Cohen Gindi | 2022-11-23T20:15:03.569Z | 46 | false | Not ready |
+| @danielgindi/homebridge-bcp-charger | Daniel Cohen Gindi | 2022-11-23T20:15:03.569Z | 77 | false | Not ready |
 | @hernas/homebridge-panasonic-heat-pump | bimusiek, bhernas | 2026-12-30T14:29:54.824Z | 89 | false | Not ready |
-| @rsauget/homebridge-flexom | Raphaël Sauget | 2022-08-28T12:30:43.472Z | 35 | false | Not ready |
+| @rsauget/homebridge-flexom | Raphaël Sauget | 2022-08-28T12:30:43.472Z | 45 | false | Not ready |
 | @sealad886/homebridge-blink-cameras-new-api | sealad886 | 2026-12-21T18:47:10.518Z | 487 | false | Not ready |
 | @smarterhomeapp/homebridge-vantage | smarterhomeapp | 2026-11-03T21:29:43.069Z | 76 | false | Not ready |
 | @string-bean/homebridge-drayton-wiser | Michael Stringer | 2020-10-19T10:37:44.361Z | 45 | false | Not ready |
