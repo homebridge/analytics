@@ -20,6 +20,7 @@
 import DataTable from './components/DataTable.vue';
 import SiteFooter from './components/SiteFooter.vue';
 import SiteHeader from './components/SiteHeader.vue';
+import { getListedPlugins } from './pluginFilters.js';
 
 export default {
   components: { DataTable, SiteFooter, SiteHeader },
@@ -49,7 +50,7 @@ export default {
         if (!response.ok) {
           throw new Error(`The analytics service returned ${response.status}.`);
         }
-        this.plugins = await response.json();
+        this.plugins = getListedPlugins(await response.json(), this.insideUi);
       } catch (error) {
         console.error('There was a problem with the fetch operation:', error);
 this.error = 'Check your connection and try again later.';

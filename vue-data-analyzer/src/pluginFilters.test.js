@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   compareStarDataQuality,
+  getListedPlugins,
   getStarWarning,
   getWeeklyNpmDownloads,
   matchesNumericFilter,
@@ -230,4 +231,10 @@ test('every link with one option from before still works', () => {
 test('unknown options in a link are ignored', () => {
   assert.deepEqual(viewStateFromQuery('?transport=Zigbee,Matter').filters.transport, ['Matter']);
   assert.deepEqual(viewStateFromQuery('?transport=Zigbee').filters.transport, ['HAP', 'Matter', 'HAP + Matter']);
+});
+
+test('the Homebridge UI itself is not in the list inside the UI, but it is on the normal page', () => {
+  const plugins = [{ name: 'homebridge-config-ui-x' }, { name: 'homebridge-config-ui-x-hoobs' }, { name: 'homebridge-example' }];
+  assert.deepEqual(getListedPlugins(plugins, true).map(plugin => plugin.name), ['homebridge-config-ui-x-hoobs', 'homebridge-example']);
+  assert.deepEqual(getListedPlugins(plugins, false), plugins);
 });
