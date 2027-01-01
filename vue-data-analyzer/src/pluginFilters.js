@@ -34,6 +34,11 @@ export function isCoMaintained(plugin) {
   return plugin.name.startsWith('@homebridge-plugins/') && !plugin.movedTo;
 }
 
+// The Homebridge UI leaves itself out of its own lists too. The normal page keeps it, as its numbers are useful there.
+export function getListedPlugins(plugins, insideUi) {
+  return insideUi ? plugins.filter(plugin => plugin.name !== 'homebridge-config-ui-x') : plugins;
+}
+
 // The filters with a list of checkboxes. `getValue` gives the option that a plugin belongs to,
 // and `hint` is a short text above the options
 export const OPTION_FILTERS = {

@@ -43,6 +43,7 @@ jobs:
         run: |
           mkdir -p "${RUNNER_TEMP}/vue-dist"
           cp -R vue-data-analyzer/dist/. "${RUNNER_TEMP}/vue-dist/"
+          cp add_plugins.json "${RUNNER_TEMP}/vue-dist/"
 
       - name: Publish to gh-pages
         run: |

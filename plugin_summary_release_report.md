@@ -5,15 +5,15 @@
 - Latest Release within 12 months: Thu Jan 01 2026 - Fri Jan 01 2027
 - Homebridge 2 Ready: Not ready
 
-**Total Plugins Homebridge 2 Ready:** 630<br>
+**Total Plugins Homebridge 2 Ready:** 635<br>
 **Total Plugins Not Homebridge 2 Ready:** 51
 
 | Name | Owner | Latest Release | npm Downloads (Last Week) | Certified | Homebridge 2 Status |
 | ---- | ----- | -------------- | --------- | -------- | ------------------- |
-| @0x5e/homebridge-tuya-platform | 0x5e | 2026-04-16T15:43:50.241Z | 825 | false | Not ready |
-| @hernas/homebridge-panasonic-heat-pump | bimusiek, bhernas | 2026-12-30T14:29:54.824Z | 89 | false | Not ready |
-| @sealad886/homebridge-blink-cameras-new-api | sealad886 | 2026-12-21T18:47:10.518Z | 487 | false | Not ready |
-| @smarterhomeapp/homebridge-vantage | smarterhomeapp | 2026-11-03T21:29:43.069Z | 76 | false | Not ready |
+| @0x5e/homebridge-tuya-platform | 0x5e | 2026-04-16T15:43:50.241Z | 1052 | false | Not ready |
+| @hernas/homebridge-panasonic-heat-pump | bimusiek, bhernas | 2026-12-30T14:29:54.824Z | 111 | false | Not ready |
+| @sealad886/homebridge-blink-cameras-new-api | sealad886 | 2026-12-21T18:47:10.518Z | 1071 | false | Not ready |
+| @smarterhomeapp/homebridge-vantage | smarterhomeapp | 2026-11-03T21:29:43.069Z | 59 | false | Not ready |
 | homebridge-adb | dwaan | 2026-10-02T17:35:56.646Z | 238 | false | Not ready |
 | homebridge-bewave-mqtt | rmarobert | 2026-12-04T18:00:47.621Z | 93 | false | Not ready |
 | homebridge-bgh-smartcontrol | craiem | 2026-10-31T16:35:26.815Z | 77 | false | Not ready |
@@ -26,6 +26,7 @@
 | homebridge-egreat-androidtv | Carlos Gamez | 2026-05-10T02:38:49.285Z | 70 | false | Not ready |
 | homebridge-eltako-minisafe2 | awaescher | 2026-08-04T09:44:37.389Z | 137 | false | Not ready |
 | homebridge-flologic | Mike Radford | 2026-12-29T19:07:31.644Z | 2209 | true | Not ready |
+| homebridge-frontier-silicon-plugin | Boike Damhuis | 2027-01-01T19:06:13.487Z | 94 | true | Not ready |
 | homebridge-google-nest-sdm | potmat | 2026-10-29T15:58:25.047Z | 898 | false | Not ready |
 | homebridge-inpost-air | Tomas Pita da Silva | 2026-10-20T08:39:29.708Z | 62 | false | Not ready |
 | homebridge-kwikset-halo-revived | aramadi | 2026-12-29T19:53:59.600Z | 835 | true | Not ready |
@@ -47,7 +48,6 @@
 | homebridge-philips-dline-sicp | Thomas Dazy | 2026-01-17T15:37:56.812Z | 47 | false | Not ready |
 | homebridge-pitboss | mudlife318 | 2026-04-15T15:27:25.136Z | 27 | false | Not ready |
 | homebridge-playstation-title-game | Nik_Dev | 2026-10-15T17:40:51.137Z | 67 | false | Not ready |
-| homebridge-powershades | Alex Schmelkin | 2026-01-01T18:31:28.411Z | 55 | false | Not ready |
 | homebridge-sensi | Kitra Drago | 2026-02-02T03:22:23.742Z | 51 | false | Not ready |
 | homebridge-signalk | Christian Wegerhoff | 2026-07-09T15:06:53.955Z | 150 | false | Not ready |
 | homebridge-sleeptracker-bed | Eric Hatch | 2026-02-10T14:57:16.384Z | 37 | false | Not ready |

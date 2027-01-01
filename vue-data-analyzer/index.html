@@ -4,7 +4,46 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#150a34" />
+    <meta name="description" content="A list of all Homebridge plugins, with filters, downloads and compatibility." />
     <title>Homebridge Plugin Analytics</title>
+    <script>
+      // Before anything is drawn, so that nothing flashes.
+      (function () {
+        var root = document.documentElement;
+        var params = new URLSearchParams(location.search);
+
+        // The Homebridge UI shows this page in an iframe, and then it only needs the filters and the table.
+        // Older versions of the UI do not send insideUi=true, so an iframe is enough.
+        if (params.get('insideUi') === 'true' || window.self !== window.top) {
+          // The colour theme of the UI, such as "orange". style.css has the colours, and a default for another value.
+          root.setAttribute('data-inside-ui', params.get('color') || '');
+          var uiTheme = params.get('theme');
+          if (uiTheme !== 'light' && uiTheme !== 'dark') {
+            uiTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          root.setAttribute('data-theme', uiTheme);
+          return;
+        }
+
+        // Light or dark: first the choice of the person. The docs are on the same address and use the same key, so the
+        // choice counts for both.
+        var theme;
+        try {
+          theme = localStorage.getItem('docs-theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.setAttribute('data-theme', theme);
+
+        // DIN 2014, the font of homebridge.io. Only for headings.
+        var font = document.createElement('link');
+        font.rel = 'stylesheet';
+        font.href = 'https://use.typekit.net/tqg0jcu.css';
+        document.head.appendChild(font);
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>

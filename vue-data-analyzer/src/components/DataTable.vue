@@ -1,7 +1,7 @@
 <template>
   <div class="container">
     <header class="page-header">
-      <div>
+      <div class="page-title">
         <p class="eyebrow">Plugin analytics</p>
         <h1>Homebridge Plugins</h1>
         <p class="page-subtitle">Explore compatibility, adoption, and project activity across the ecosystem.</p>
@@ -39,12 +39,26 @@
     <div class="summary">
       <p><strong>{{ filteredPlugins.length.toLocaleString() }}</strong> matching plugins</p>
       <div class="table-help">
-        <span class="quality-legend" title="The linked GitHub repository does not seem to have this plugin. Point at the sign in the list to read more."><b>&#9888;</b> Stars may be for another project</span>
+        <span class="quality-legend" :title="`The linked GitHub repository does not seem to have this plugin. ${narrow ? 'Open &quot;More&quot; of a plugin' : 'Point at the sign in the list'} to read more.`"><b>&#9888;</b> Stars may be for another project</span>
         <span class="program-note"><a href="https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge" target="_blank" rel="noopener noreferrer">Certified by Homebridge</a> status is updated once a day</span>
-        <span>Click a column heading to sort</span>
+        <span v-if="!narrow">Click a column heading to sort</span>
       </div>
     </div>
-    <div class="table-container">
+    <template v-if="narrow">
+      <div class="sort-bar">
+        <label for="sort-by">Sort by</label>
+        <span class="comparison-select">
+          <select id="sort-by" :value="sortKey || ''" @change="chooseSort($event.target.value)">
+            <option value="">Default order</option>
+            <option v-for="column in columns" :key="column.key" :value="column.key">{{ column.label }}</option>
+          </select>
+        </span>
+        <button v-if="orderLabel" type="button" :aria-label="`Order: ${orderLabel}`" @click="sortTable(sortKey)">{{ orderLabel }} <span aria-hidden="true">{{ sortOrder === 'asc' ? '&uarr;' : '&darr;' }}</span></button>
+      </div>
+      <BlockList v-if="sortedPlugins.length > 0" :plugins="sortedPlugins" :ui-actions="uiActions" />
+      <p v-else class="empty-state">{{ emptyMessage }}</p>
+    </template>
+    <div v-else class="table-container">
       <table>
         <thead>
           <tr>
@@ -68,6 +82,11 @@
                 <div>
                   <a :href="'https://www.npmjs.com/package/' + plugin.name" target="_blank" rel="noopener noreferrer">{{ plugin.name }}</a>
                   <span v-if="plugin.movedTo" class="moved-note">Moved to <a :href="'https://www.npmjs.com/package/' + plugin.movedTo" target="_blank" rel="noopener noreferrer">{{ plugin.movedTo }}</a></span>
+                </div>
+                <div v-if="uiActions.length > 0" class="ui-actions">
+                  <button v-for="item in uiActions" :key="item.action" type="button" :title="`${item.label} ${plugin.name}`" :aria-label="`${item.label} ${plugin.name}`" @click="askUi(item.action, plugin)">
+                    <svg viewBox="0 0 512 512" width="20" height="20" fill="currentColor" aria-hidden="true"><path :d="item.path" /></svg>
+                  </button>
                 </div>
               </div>
             </td>
@@ -122,10 +141,21 @@ import {
 import { getHomebridge2Status } from '../homebridge2Status.js';
 import { getPluginIcon } from '../pluginIcon.js';
 import { getPluginTransport } from '../pluginTransports.js';
+import { askUi, canAskUi } from '../uiActions.js';
 import { CERTIFICATION, getCertification } from '../certification.js';
+import { formatNumber } from '../format.js';
+import { NARROW_SCREEN } from '../narrowScreen.js';
+import { COLUMNS, describeOrder, sortFromChoice } from '../sortChoices.js';
 import defaultIcon from '../assets/hb-icon.png';
+import BlockList from './BlockList.vue';
 import ComparisonFilter from './ComparisonFilter.vue';
 import OptionFilter from './OptionFilter.vue';
+
+// Only inside the Homebridge UI, with the same icons as there (Font Awesome Free, https://fontawesome.com, CC BY 4.0)
+const UI_ACTIONS = [
+  { action: 'info', label: 'Information about', path: 'M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zM224 160a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm-8 64l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24z' },
+  { action: 'install', label: 'Install', path: 'M256 464a208 208 0 1 1 0-416 208 208 0 1 1 0 416zM256 0a256 256 0 1 0 0 512 256 256 0 1 0 0-512zM244.7 387.3c6.2 6.2 16.4 6.2 22.6 0l104-104c4.6-4.6 5.9-11.5 3.5-17.4S366.5 256 360 256l-72 0 0-104c0-13.3-10.7-24-24-24l-16 0c-13.3 0-24 10.7-24 24l0 104-72 0c-6.5 0-12.3 3.9-14.8 9.9s-1.1 12.9 3.5 17.4l104 104z' },
+];
 
 const NUMBER_COMPARISONS = [
   { value: 'equal', label: '=' },
@@ -138,7 +168,7 @@ const DATE_COMPARISONS = [
 ];
 
 export default {
-  components: { ComparisonFilter, OptionFilter },
+  components: { BlockList, ComparisonFilter, OptionFilter },
   props: {
     plugins: {
       type: Array,
@@ -149,31 +179,24 @@ export default {
     return {
       // Filters and sorting start from the query string so links can share a filtered view
       ...viewStateFromQuery(window.location.search),
-      // Only for a phone: a wide screen always shows the filters
+      // Blocks and not the table. The filters and the sorting are the same for both
+      narrow: window.matchMedia(NARROW_SCREEN).matches,
+      // Only for a narrow screen: a wide screen always shows the filters
       filtersOpen: false,
+      uiActions: canAskUi() ? UI_ACTIONS : [],
       CERTIFICATION,
       DATE_COMPARISONS,
       NUMBER_COMPARISONS,
       OPTION_FILTERS,
       TEXT_LABELS,
       defaultIcon,
-      columns: [
-        { key: 'name', label: 'Name' },
-        { key: 'description', label: 'Description' },
-        { key: 'version', label: 'Version' },
-        { key: 'owner', label: 'Owner' },
-        { key: 'downloads', label: 'npm / week', title: 'npm Downloads — Last Week' },
-        { key: 'githubStars', label: 'Stars', title: 'GitHub Stars' },
-        { key: 'created', label: 'Created' },
-        { key: 'lastUpdated', label: 'Last Updated' },
-        { key: 'homebridge2Compatibility', label: 'Homebridge 2.0 Ready' },
-        { key: 'verified', label: 'Verified', title: 'Verified by Homebridge, now replaced by Certified by Homebridge' },
-        { key: 'certified', label: 'Certified', title: 'Certified by Homebridge' },
-        { key: 'transport', label: 'Transport' }
-      ]
+      columns: COLUMNS
     };
   },
   computed: {
+    orderLabel() {
+      return describeOrder(this.sortKey, this.sortOrder);
+    },
     viewQuery() {
       return viewStateToQuery(this);
     },
@@ -260,11 +283,29 @@ export default {
   },
   watch: {
     viewQuery(query) {
-      const { pathname, hash } = window.location;
-      window.history.replaceState(window.history.state, '', `${pathname}${query ? `?${query}` : ''}${hash}`);
+      const { pathname, hash, search } = window.location;
+      // Keep the small version for the Homebridge UI when the page loads again
+      const current = new URLSearchParams(search);
+      // What the Homebridge UI sends stays in the address
+      const parts = [...['insideUi', 'theme', 'color', 'actions'].filter(key => current.has(key)).map(key => `${key}=${encodeURIComponent(current.get(key))}`), query].filter(Boolean);
+      window.history.replaceState(window.history.state, '', `${pathname}${parts.length > 0 ? `?${parts.join('&')}` : ''}${hash}`);
     }
   },
+  mounted() {
+    this.narrowScreen = window.matchMedia(NARROW_SCREEN);
+    this.narrowScreen.addEventListener('change', this.followScreen);
+  },
+  beforeUnmount() {
+    this.narrowScreen.removeEventListener('change', this.followScreen);
+  },
   methods: {
+    askUi,
+    followScreen(event) {
+      this.narrow = event.matches;
+    },
+    chooseSort(key) {
+      Object.assign(this, sortFromChoice(key));
+    },
     resetFilters() {
       Object.assign(this, defaultViewState());
     },
@@ -303,9 +344,7 @@ export default {
     getCertification,
     getStarWarning,
     getWeeklyNpmDownloads,
-    formatNumber(value) {
-      return Number.isFinite(value) ? value.toLocaleString() : 'N/A';
-    },
+    formatNumber,
     sortTable(key) {
       if (this.sortKey === key) {
         this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';

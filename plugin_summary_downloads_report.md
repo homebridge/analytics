@@ -5,20 +5,19 @@
 - npm Downloads (Last Week) > 20
 - Homebridge 2 Ready: Not ready
 
-**Total Plugins Homebridge 2 Ready:** 690<br>
+**Total Plugins Homebridge 2 Ready:** 697<br>
 **Total Plugins Not Homebridge 2 Ready:** 221
 
 | Name | Owner | Latest Release | npm Downloads (Last Week) | Certified | Homebridge 2 Status |
 | ---- | ----- | -------------- | --------- | -------- | ------------------- |
-| @0x5e/homebridge-tuya-platform | 0x5e | 2026-04-16T15:43:50.241Z | 825 | false | Not ready |
-| @busse/homebridge-pluggit | undefined | 2022-09-25T11:02:09.802Z | 108 | false | Not ready |
+| @0x5e/homebridge-tuya-platform | 0x5e | 2026-04-16T15:43:50.241Z | 1052 | false | Not ready |
+| @busse/homebridge-pluggit | undefined | 2022-09-25T11:02:09.802Z | 95 | false | Not ready |
 | @danielgindi/homebridge-bcp-charger | Daniel Cohen Gindi | 2022-11-23T20:15:03.569Z | 77 | false | Not ready |
-| @hernas/homebridge-panasonic-heat-pump | bimusiek, bhernas | 2026-12-30T14:29:54.824Z | 89 | false | Not ready |
-| @puchupala/homebridge-nature-remo-multi-toggle-light | puchupala | 2021-05-29T14:44:22.938Z | 23 | false | Not ready |
-| @rsauget/homebridge-flexom | Raphaël Sauget | 2022-08-28T12:30:43.472Z | 45 | false | Not ready |
-| @sealad886/homebridge-blink-cameras-new-api | sealad886 | 2026-12-21T18:47:10.518Z | 487 | false | Not ready |
-| @smarterhomeapp/homebridge-vantage | smarterhomeapp | 2026-11-03T21:29:43.069Z | 76 | false | Not ready |
-| @string-bean/homebridge-drayton-wiser | Michael Stringer | 2020-10-19T10:37:44.361Z | 45 | false | Not ready |
+| @hernas/homebridge-panasonic-heat-pump | bimusiek, bhernas | 2026-12-30T14:29:54.824Z | 111 | false | Not ready |
+| @rsauget/homebridge-flexom | Raphaël Sauget | 2022-08-28T12:30:43.472Z | 27 | false | Not ready |
+| @sealad886/homebridge-blink-cameras-new-api | sealad886 | 2026-12-21T18:47:10.518Z | 1071 | false | Not ready |
+| @smarterhomeapp/homebridge-vantage | smarterhomeapp | 2026-11-03T21:29:43.069Z | 59 | false | Not ready |
+| @string-bean/homebridge-drayton-wiser | Michael Stringer | 2020-10-19T10:37:44.361Z | 31 | false | Not ready |
 | homebridge-3em-energy-meter | @produdegr | 2022-05-18T15:06:52.167Z | 94 | false | Not ready |
 | homebridge-433-arduino | Normen Hansen | 2020-11-29T13:11:32.687Z | 113 | false | Not ready |
 | homebridge-actron-que | jxg81 | 2024-01-20T11:22:49.178Z | 225 | false | Not ready |
@@ -76,6 +75,7 @@
 | homebridge-flair | bassrock | 2022-01-19T04:13:07.582Z | 92 | false | Not ready |
 | homebridge-flologic | Mike Radford | 2026-12-29T19:07:31.644Z | 2209 | true | Not ready |
 | homebridge-fordpass | Brandawg93 | 2024-06-06T19:19:10.346Z | 268 | false | Not ready |
+| homebridge-frontier-silicon-plugin | Boike Damhuis | 2027-01-01T19:06:13.487Z | 94 | true | Not ready |
 | homebridge-ftp-motion | David Maher | 2021-02-21T03:22:39.519Z | 107 | false | Not ready |
 | homebridge-glances | Michael Trinkies | 2020-11-15T20:17:10.874Z | 36 | false | Not ready |
 | homebridge-google-nest-sdm | potmat | 2026-10-29T15:58:25.047Z | 898 | false | Not ready |

@@ -26,3 +26,9 @@ for (const root of [':root:not([data-theme])', ':root[data-theme="dark"]']) {
     assert.ok(contrast(readVariable('--accent'), readVariable('--accent-soft')) >= 4.5);
   });
 }
+
+test('the warning sign is readable in both dark blocks', () => {
+  for (const root of [':root:not([data-theme])', ':root[data-theme="dark"]']) {
+    assert.match(css.slice(css.indexOf(`${root} {`)).split('}')[0], /--warning: #fbbf24;/);
+  }
+});

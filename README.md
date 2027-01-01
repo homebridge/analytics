@@ -58,6 +58,12 @@ Examples:
 
 The new names come from [`has-scope-plugins.json`](https://github.com/homebridge/plugins/blob/latest/has-scope-plugins.json) in `homebridge/plugins`.
 
+## The Add Plugins page of the Homebridge UI
+
+The Homebridge UI shows this site with `?insideUi=true&view=addPlugins` as its own page to find and install plugins. Older versions of the UI do not ask for this view and keep the table.
+
+The page reads `add_plugins.json`, a small list with only what it shows. `npm run add-plugins` in `scripts` makes it from `homebridge_plugins.json`, and the daily job does that too. The UI gives the page its texts and the installed plugins, and opens the windows to read about a plugin and to install it.
+
 ## Data collection
 
 GitHub star counts are cached in `homebridge_plugins.json` and refreshed incrementally. With `GITHUB_TOKEN` configured, the collector refreshes at most 4,000 repositories per run and considers counts fresh for seven days. Unauthenticated runs are capped at 50 requests. Set `GITHUB_STAR_REQUEST_LIMIT`, `GITHUB_STAR_REFRESH_DAYS`, or `GITHUB_STAR_CONCURRENCY` to override the authenticated defaults.
