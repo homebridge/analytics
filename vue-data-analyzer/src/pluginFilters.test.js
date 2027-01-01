@@ -8,7 +8,9 @@ import {
   matchesNumericFilter,
   matchesOptionFilter,
   OPTION_FILTERS,
+  TEXT_LABELS,
   defaultViewState,
+  describeActiveFilters,
   viewStateFromQuery,
   viewStateToQuery,
 } from './pluginFilters.js';
@@ -48,6 +50,65 @@ test('missing data matches no single option, but does show when all options are 
     assert.equal(matchesOptionFilter({}, key, ['true']), false);
     assert.equal(matchesOptionFilter({}, key, ['false']), false);
     assert.equal(matchesOptionFilter({}, key, ['true', 'false']), true);
+  }
+});
+
+test('the co-maintained filter shows the plugins of the Homebridge Plugins organization, without old names', () => {
+  const govee = { name: '@homebridge-plugins/homebridge-govee' };
+  const oldName = { name: '@homebridge-plugins/homebridge-lutron-caseta-leap', movedTo: '@homebridge-plugins/homebridge-lutron' };
+  const others = [
+    { name: 'homebridge-govee', movedTo: '@homebridge-plugins/homebridge-govee' },
+    { name: '@homebridge-plugins-other/homebridge-x' },
+    { name: 'homebridge-plugins-x' },
+    { name: '@someone/homebridge-plugins' },
+  ];
+  const shown = checked => [govee, oldName, ...others].filter(plugin => matchesOptionFilter(plugin, 'coMaintained', checked));
+
+  assert.deepEqual(shown(['true']), [govee]);
+  assert.deepEqual(shown(['false']), [oldName, ...others]);
+  assert.deepEqual(shown(['true', 'false']), [govee, oldName, ...others]);
+});
+
+test('the co-maintained filter can be linked, and old links without it still show everything', () => {
+  const state = viewStateFromQuery('?coMaintained=true');
+  assert.deepEqual(state.filters.coMaintained, ['true']);
+  assert.equal(viewStateToQuery(state), 'coMaintained=true');
+
+  const old = viewStateFromQuery('?name=%40homebridge-plugins%2F');
+  assert.deepEqual(old.filters.coMaintained, ['true', 'false']);
+  assert.equal(old.filters.name, '@homebridge-plugins/');
+  assert.equal(viewStateToQuery(old), 'name=%40homebridge-plugins%2F');
+});
+
+test('the filters that are on have a short text', () => {
+  const texts = search => describeActiveFilters(viewStateFromQuery(search));
+
+  assert.deepEqual(texts(''), []);
+  assert.deepEqual(texts('?sort=downloads&order=desc'), []);
+  assert.deepEqual(texts('?coMaintained=true'), ['Co-maintained']);
+  assert.deepEqual(texts('?inProgram=true&certified=false'), ['In the Program', 'Not Certified']);
+  assert.deepEqual(texts('?verified=none'), ['Verified: None']);
+  assert.deepEqual(texts('?transport=Matter,HAP%20%2B%20Matter'), ['Transport: Matter, HAP + Matter']);
+  assert.deepEqual(texts('?name=govee&downloads=100&downloadsComparison=greater&githubStars=0'), ['Name: govee', 'npm Downloads > 100', 'GitHub Stars = 0']);
+  assert.deepEqual(texts('?lastUpdated=2026-01-01'), ['Last Updated after 2026-01-01']);
+});
+
+test('every filter has a text when it is on', () => {
+  for (const [key, value] of Object.entries(defaultViewState().filters)) {
+    const state = defaultViewState();
+    state.filters[key] = Array.isArray(value) ? value.slice(0, 1) : '5';
+    assert.equal(describeActiveFilters(state).length, 1, key);
+  }
+});
+
+test('the page has a field for every filter', () => {
+  const table = readFileSync(new URL('./components/DataTable.vue', import.meta.url), 'utf8');
+  const fields = table.slice(table.indexOf('id="filter-fields"'), table.indexOf('<div class="summary">'));
+  assert.ok(fields.includes('in TEXT_LABELS"'));
+  assert.ok(fields.includes('in OPTION_FILTERS"'));
+  for (const key of Object.keys(defaultViewState().filters)) {
+    if (key in TEXT_LABELS || key in OPTION_FILTERS) continue;
+    assert.ok(fields.includes(`v-model="filters.${key}" v-model:comparison="${key}Comparison"`), key);
   }
 });
 

@@ -96,41 +96,50 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.035em;
 }
 .result-count strong { font-size: 1.5rem; line-height: 1.15; }
 .result-count span { color: var(--muted); font-size: .78rem; }
+/* Only for a phone, where the filters themselves are further down the page */
+.result-count .active-filters { display: none; }
 
 .filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
   padding: 18px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
+.filter-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
 .filter-heading {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 2px;
+  margin-bottom: 14px;
 }
 .filter-heading h2 { margin: 0; font-size: 1rem; }
 .filter-heading p { margin: 2px 0 0; color: var(--muted); font-size: .78rem; }
+.filter-count { margin-left: 8px; border-radius: 999px; padding: 2px 8px; color: var(--accent); background: var(--accent-soft); font-size: .7rem; }
+.filter-buttons { display: flex; flex: none; gap: 8px; }
+.filter-heading .filter-toggle { display: none; }
 .filter-heading button {
   border: 1px solid var(--border-strong);
   border-radius: 7px;
   padding: 6px 11px;
   color: var(--muted);
   background: var(--surface);
+  font-size: .8rem;
   cursor: pointer;
 }
-.filter-heading button:hover { color: var(--accent); border-color: var(--accent); }
-.filters > label, .filter-field {
+.filter-heading button:disabled { opacity: .5; cursor: default; }
+.filter-heading button:not(:disabled):hover { color: var(--accent); border-color: var(--accent); }
+.filter-field {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
+  flex-direction: column;
   gap: 6px;
+  min-width: 0;
   padding: 9px 10px;
   border: 1px solid transparent;
   border-radius: 8px;
@@ -149,12 +158,16 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.035em;
   color: var(--text);
   background: var(--surface);
 }
-.filters label > input, .filters label > select:only-child { width: 100%; }
-.filters label > select { flex: 0 0 auto; }
-.filters label > select + input { flex: 1 1 90px; }
+.filter-field > input { width: 100%; }
+/* The comparison and its value look like one field */
+.comparison-field { display: flex; }
+.comparison-select { position: relative; display: flex; flex: none; }
+/* As wide as the chosen text, so the arrow has the same space on both sides. The arrow is 12px wide */
+.filters .comparison-select select { appearance: none; field-sizing: content; border-right: 0; border-radius: 6px 0 0 6px; padding: 0 28px 0 10px; cursor: pointer; color: var(--muted); background: var(--surface-subtle); }
+.filters .comparison-field input { flex: 1; width: 0; border-radius: 0 6px 6px 0; }
+.comparison-field select:focus-visible, .comparison-field input:focus-visible { position: relative; z-index: 1; }
 .filters input::placeholder { color: #98a2b3; }
 .filters input:focus, .filters select:focus { border-color: var(--accent); }
-.filter-field { position: relative; }
 .option-button {
   display: flex;
   align-items: center;
@@ -171,7 +184,7 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.035em;
   cursor: pointer;
 }
 .option-button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.option-button::after {
+.option-button::after, .comparison-select::after {
   flex: none;
   width: 7px;
   height: 7px;
@@ -181,6 +194,7 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.035em;
   transform: rotate(45deg);
   content: "";
 }
+.comparison-select::after { position: absolute; z-index: 1; top: calc(50% - 2.25px); right: 9.75px; pointer-events: none; }
 .option-list {
   position: absolute;
   z-index: 5;
@@ -194,14 +208,17 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.035em;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
+.option-hint { margin: 0; padding: 7px; color: var(--muted); font-weight: 500; }
 .option-list label { display: flex; align-items: center; gap: 8px; border-radius: 5px; padding: 7px; cursor: pointer; }
 .option-list label:hover { background: var(--accent-soft); }
 .option-list .option-all { margin-bottom: 4px; border-bottom: 1px solid var(--border); border-radius: 5px 5px 0 0; }
 .filters .option-list input { flex: none; width: 15px; height: 15px; margin: 0; padding: 0; accent-color: var(--accent); }
-.filters > .active-filter { color: var(--accent); border-color: #9eb9ef; background: var(--accent-soft); }
+.filter-fields > .active-filter { color: var(--accent); border-color: #9eb9ef; background: var(--accent-soft); }
 
 .summary {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
   align-items: center;
   justify-content: space-between;
   margin: 18px 2px 8px;
@@ -210,7 +227,7 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.035em;
 }
 .summary p { margin: 0; }
 .summary strong { color: var(--text); }
-.table-help { display: flex; align-items: center; gap: 18px; }
+.table-help { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .quality-legend b { color: var(--warning); }
 
 .table-container {
@@ -300,8 +317,8 @@ tbody tr:hover td { background: #f8fbff; }
   :root:not([data-theme]) tbody tr:hover td { background: #202b3b; }
   :root:not([data-theme]) .version-tag, :root:not([data-theme]) .status-neutral { color: #b8c2d0; background: #2a3443; }
   :root:not([data-theme]) .transport-badge { color: var(--accent); }
-  :root:not([data-theme]) .option-list { color-scheme: dark; }
-  :root:not([data-theme]) .filters > .active-filter { border-color: #4e73b8; }
+  :root:not([data-theme]) .filters { color-scheme: dark; }
+  :root:not([data-theme]) .filter-fields > .active-filter { border-color: #4e73b8; }
   :root:not([data-theme]) .filters input::placeholder { color: #748195; }
 }
 
@@ -328,15 +345,30 @@ tbody tr:hover td { background: #f8fbff; }
 :root[data-theme="dark"] tbody tr:hover td { background: #202b3b; }
 :root[data-theme="dark"] .version-tag, :root[data-theme="dark"] .status-neutral { color: #b8c2d0; background: #2a3443; }
 :root[data-theme="dark"] .transport-badge { color: var(--accent); }
-:root[data-theme="dark"] .option-list { color-scheme: dark; }
-:root[data-theme="dark"] .filters > .active-filter { border-color: #4e73b8; }
+:root[data-theme="dark"] .filters { color-scheme: dark; }
+:root[data-theme="dark"] .filter-fields > .active-filter { border-color: #4e73b8; }
 :root[data-theme="dark"] .filters input::placeholder { color: #748195; }
 
 @media (max-width: 700px) {
   .container { padding: 14px; }
   .page-header { align-items: flex-start; flex-direction: column; gap: 14px; }
   .result-count { padding-left: 12px; }
-  .filters { grid-template-columns: 1fr; padding: 14px; }
+  .result-count .active-filters { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+  .active-filters b { color: var(--accent); }
+  .filters { padding: 12px 14px; }
+  .filter-heading { margin-bottom: 0; }
+  .filter-heading p { display: none; }
+  .filter-heading button { min-height: 40px; }
+  .filter-heading .filter-toggle { display: block; }
+  .filter-fields { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; margin-top: 12px; }
+  .filters-open .filter-fields { display: grid; }
+  .filters .filter-fields > .filter-field { justify-content: flex-end; border: 0; padding: 0; background: none; }
+  .active-filter input, .active-filter .option-button, .filters .active-filter select { border-color: var(--accent); }
+  .filter-field:has(.comparison-field) { grid-column: 1 / -1; }
+  /* Below 16px, an iPhone zooms in when a field is tapped */
+  .filters input, .filters select, .option-button { height: 42px; font-size: 16px; }
+  .option-list { right: 0; left: 0; }
+  .option-list label { padding: 10px 7px; }
 .summary span { display: none; }
   .summary .quality-legend, .summary .program-note { display: inline; }
   .table-container { max-height: 72vh; }

@@ -11,7 +11,8 @@
       :aria-labelledby="`${id}-label ${id}-summary`"
       @click="open = !open"
     ><span :id="`${id}-summary`">{{ summary }}</span></button>
-    <div v-show="open" :id="`${id}-list`" class="option-list" role="group" :aria-labelledby="`${id}-label`">
+    <div v-show="open" :id="`${id}-list`" class="option-list" role="group" :aria-labelledby="`${id}-label`" :aria-describedby="hint ? `${id}-hint` : null">
+      <p v-if="hint" :id="`${id}-hint`" class="option-hint">{{ hint }}</p>
       <label class="option-all">
         <input type="checkbox" :checked="allChecked" :indeterminate="!allChecked && modelValue.length > 0" @change="toggleAll($event.target.checked)" />
         All
@@ -29,6 +30,7 @@ export default {
   props: {
     id: { type: String, required: true },
     label: { type: String, required: true },
+    hint: { type: String, default: '' },
     options: { type: Array, required: true },
     modelValue: { type: Array, required: true },
   },

@@ -28,7 +28,14 @@ export function compareStarDataQuality(a, b) {
   return Number(getStarWarning(a) !== null) - Number(getStarWarning(b) !== null);
 }
 
-// The filters with a list of checkboxes. `getValue` gives the option that a plugin belongs to
+// The author and the Homebridge team maintain these plugins together. The name shows it, as only the team can add a plugin
+// to this npm organization. An old name of a plugin that moved does not count: the new name has its own row.
+export function isCoMaintained(plugin) {
+  return plugin.name.startsWith('@homebridge-plugins/') && !plugin.movedTo;
+}
+
+// The filters with a list of checkboxes. `getValue` gives the option that a plugin belongs to,
+// and `hint` is a short text above the options
 export const OPTION_FILTERS = {
   starDataQuality: {
     label: 'Star Data Quality',
@@ -71,6 +78,15 @@ export const OPTION_FILTERS = {
     ],
     getValue: plugin => String(plugin.verified),
   },
+  coMaintained: {
+    label: 'Co-maintained',
+    hint: 'Maintained together by the author and the Homebridge team.',
+    options: [
+      { value: 'true', label: 'Co-maintained' },
+      { value: 'false', label: 'Not Co-maintained' },
+    ],
+    getValue: plugin => String(isCoMaintained(plugin)),
+  },
   transport: {
     label: 'Transport',
     options: [
@@ -105,6 +121,33 @@ function optionsFromQuery(key, value) {
   return checked.length > 0 ? checked : allOptions(key);
 }
 
+export const TEXT_LABELS = { name: 'Name', description: 'Description', version: 'Version', owner: 'Owner' };
+const COMPARISON_SIGNS = { equal: '=', greater: '>', less: '<' };
+
+// The filters that are on, as short texts such as "Not Certified", "Transport: Matter" or "GitHub Stars > 50"
+export function describeActiveFilters(state) {
+  const { filters } = state;
+  const texts = [];
+
+  for (const [key, label] of Object.entries(TEXT_LABELS)) {
+    if (filters[key]) texts.push(`${label}: ${filters[key]}`);
+  }
+  for (const [key, label] of [['downloads', 'npm Downloads'], ['githubStars', 'GitHub Stars']]) {
+    if (filters[key] !== '') texts.push(`${label} ${COMPARISON_SIGNS[state[`${key}Comparison`]] || '='} ${filters[key]}`);
+  }
+  for (const [key, label] of [['created', 'Created'], ['lastUpdated', 'Last Updated']]) {
+    if (filters[key]) texts.push(`${label} ${state[`${key}Comparison`]} ${filters[key]}`);
+  }
+  for (const [key, { label, options }] of Object.entries(OPTION_FILTERS)) {
+    if (hasAllOptions(key, filters[key])) continue;
+    const checked = options.filter(option => filters[key].includes(option.value)).map(option => option.label).join(', ') || 'None';
+    // "Not Certified" is clear without "Certified:" before it
+    texts.push(checked.toLowerCase().includes(label.toLowerCase()) ? checked : `${label}: ${checked}`);
+  }
+
+  return texts;
+}
+
 const NUMERIC_FILTERS = ['downloads', 'githubStars'];
 const COMPARISONS = ['downloadsComparison', 'githubStarsComparison', 'createdComparison', 'lastUpdatedComparison'];
 
@@ -124,6 +167,7 @@ export function defaultViewState() {
       inProgram: allOptions('inProgram'),
       certified: allOptions('certified'),
       verified: allOptions('verified'),
+      coMaintained: allOptions('coMaintained'),
       transport: allOptions('transport'),
     },
     downloadsComparison: 'equal',
