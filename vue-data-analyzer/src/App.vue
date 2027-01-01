@@ -1,4 +1,5 @@
 <template>
+  <SiteHeader v-if="!insideUi" />
   <main>
     <div v-if="loading" class="app-state" role="status" aria-live="polite">
       <span class="loading-spinner" aria-hidden="true"></span>
@@ -12,15 +13,20 @@
     </div>
     <DataTable v-else :plugins="plugins" />
   </main>
+  <SiteFooter v-if="!insideUi" />
 </template>
 
 <script>
 import DataTable from './components/DataTable.vue';
+import SiteFooter from './components/SiteFooter.vue';
+import SiteHeader from './components/SiteHeader.vue';
 
 export default {
-  components: { DataTable },
+  components: { DataTable, SiteFooter, SiteHeader },
   data() {
     return {
+      // index.html sets this. Then there is no top bar, title and footer
+      insideUi: document.documentElement.hasAttribute('data-inside-ui'),
       plugins: [],
       loading: true,
       error: '',

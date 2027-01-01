@@ -1,7 +1,7 @@
 <template>
   <div class="container">
     <header class="page-header">
-      <div>
+      <div class="page-title">
         <p class="eyebrow">Plugin analytics</p>
         <h1>Homebridge Plugins</h1>
         <p class="page-subtitle">Explore compatibility, adoption, and project activity across the ecosystem.</p>
@@ -260,8 +260,10 @@ export default {
   },
   watch: {
     viewQuery(query) {
-      const { pathname, hash } = window.location;
-      window.history.replaceState(window.history.state, '', `${pathname}${query ? `?${query}` : ''}${hash}`);
+      const { pathname, hash, search } = window.location;
+      // Keep the small version for the Homebridge UI when the page loads again
+      const parts = [new URLSearchParams(search).get('insideUi') === 'true' ? 'insideUi=true' : '', query].filter(Boolean);
+      window.history.replaceState(window.history.state, '', `${pathname}${parts.length > 0 ? `?${parts.join('&')}` : ''}${hash}`);
     }
   },
   methods: {
