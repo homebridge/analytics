@@ -384,11 +384,100 @@ tbody tr:hover td { background: #faf8fd; }
   .table-container { max-height: 72vh; }
 }
 
-/* Inside the Homebridge UI, the page has only the filters and the table. The title is still there for a screen reader. */
-[data-inside-ui] .container { padding: 14px; }
-[data-inside-ui] .page-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (min-width: 700.02px) {
-  /* The line above the table already says how many plugins there are */
-  [data-inside-ui] .result-count { display: none; }
-  [data-inside-ui] .page-header { margin: 0; }
+/*
+ * Inside the Homebridge UI, the page has only the filters and the table, and it looks like the UI: its greys, its cards,
+ * its thin letters and the colour theme of the person. The values are those of the UI (ui/src/scss in
+ * homebridge-config-ui-x). The title is still there for a screen reader.
+ */
+:root[data-inside-ui] {
+  --accent: #673ab7;
+  --font-heading: var(--font-body);
+  --page: #f4f4f4;
+  --surface: #fff;
+  --surface-subtle: #fff;
+  --field: #fff;
+  --row-hover: #f4f4f4;
+  --border: rgba(0, 0, 0, .176);
+  --border-strong: #ced4da;
+  --text: #212529;
+  --muted: #666;
+  --heading: #212529;
+  --accent-soft: rgba(0, 0, 0, .06);
+  --badge: #eee;
+  --shadow: none;
+  -webkit-font-smoothing: auto;
 }
+:root[data-inside-ui][data-theme="dark"] {
+  --accent: #673ab7;
+  --page: #000;
+  --surface: #2b2b2b;
+  --surface-subtle: #2b2b2b;
+  --field: #333;
+  --row-hover: #333;
+  --border: #444;
+  --border-strong: #555;
+  --text: #fff;
+  --muted: #b0b0b0;
+  --heading: #fff;
+  --accent-soft: rgba(255, 255, 255, .08);
+  --badge: #444;
+}
+/* The colour themes of the UI, first for light and then for dark */
+:root[data-inside-ui="orange"][data-theme] { --accent: #ff9800; }
+:root[data-inside-ui="red"][data-theme] { --accent: #f44336; }
+:root[data-inside-ui="pink"][data-theme] { --accent: #e91e63; }
+:root[data-inside-ui="purple"][data-theme] { --accent: #9c27b0; }
+:root[data-inside-ui="indigo"][data-theme] { --accent: #3f51b5; }
+:root[data-inside-ui="blue"][data-theme] { --accent: #4949af; }
+:root[data-inside-ui="blue-grey"][data-theme] { --accent: #607d8b; }
+:root[data-inside-ui="cyan"][data-theme] { --accent: #00bcd4; }
+:root[data-inside-ui="green"][data-theme] { --accent: #4caf50; }
+:root[data-inside-ui="teal"][data-theme] { --accent: #009688; }
+:root[data-inside-ui="grey"][data-theme] { --accent: #9e9e9e; }
+:root[data-inside-ui="brown"][data-theme] { --accent: #795548; }
+:root[data-inside-ui="orange"][data-theme="dark"] { --accent: #ffa000; }
+:root[data-inside-ui="red"][data-theme="dark"] { --accent: #d32f2f; }
+:root[data-inside-ui="pink"][data-theme="dark"] { --accent: #c2185b; }
+:root[data-inside-ui="blue"][data-theme="dark"] { --accent: #2196f3; }
+:root[data-inside-ui="cyan"][data-theme="dark"] { --accent: #00838f; }
+:root[data-inside-ui="green"][data-theme="dark"] { --accent: #388e3c; }
+
+:root[data-inside-ui], :root[data-inside-ui] body { color: var(--text); background: var(--page); }
+[data-inside-ui] .container { max-width: none; padding: 10px 0; }
+[data-inside-ui] .page-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-inside-ui] .filters, [data-inside-ui] .table-container { border-radius: 6px; }
+[data-inside-ui] .filter-heading h2 { font-size: 1.25rem; font-weight: 300; }
+[data-inside-ui] .filter-heading p, [data-inside-ui] .summary, [data-inside-ui] .filter-field { font-size: .875rem; font-weight: 300; }
+[data-inside-ui] .filter-heading button { border-color: #333; border-radius: 4px; padding: 6px 12px; color: #fff; background: #333; font-size: .875rem; text-transform: uppercase; }
+[data-inside-ui] .filter-heading button:not(:disabled):hover { border-color: #262626; color: #fff; background: #262626; }
+[data-inside-ui] .filter-count { color: var(--text); }
+[data-inside-ui] .filter-fields { gap: 14px 16px; }
+[data-inside-ui] .filters .filter-field { border: 0; padding: 0; color: var(--text); background: none; }
+[data-inside-ui] .filters :is(input, select, .option-button) { border-color: var(--border-strong); color: var(--text); background: var(--field); font-weight: 400; }
+/* Some colour themes are hard to read as text, so the colour is only for lines and signs */
+[data-inside-ui] .filters .active-filter :is(input, select, .option-button), [data-inside-ui] .filters :is(input, select):focus { border-color: var(--accent); }
+[data-inside-ui] .filters .option-list { right: 0; left: 0; }
+[data-inside-ui] a { color: inherit; }
+[data-inside-ui] :is(.moved-note, .numeric-cell, .program-note) a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 2px; }
+[data-inside-ui] table { font-size: .875rem; }
+[data-inside-ui][data-theme] th { padding: 12px 16px; color: var(--text); background: var(--surface); font-size: .875rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+[data-inside-ui] td { padding: 14px 16px; color: var(--muted); font-weight: 300; line-height: 1.4; }
+[data-inside-ui][data-theme] .description-cell { color: var(--muted); }
+/* Wide enough for most names on one line */
+[data-inside-ui] .plugin-name { min-width: 410px; max-width: 460px; }
+[data-inside-ui] .plugin-title { gap: 16px; line-height: 1.4; }
+[data-inside-ui] .plugin-title a { color: var(--text); font-size: 1rem; font-weight: 300; }
+[data-inside-ui] .filters input::placeholder, [data-inside-ui][data-theme="dark"] .filters input::placeholder { color: var(--muted); }
+[data-inside-ui] .moved-note { font-weight: 300; }
+[data-inside-ui] .moved-note, [data-inside-ui] .plugin-title .moved-note a { font-size: .8rem; }
+[data-inside-ui] .plugin-icon { width: 44px; height: 44px; border-radius: 10px; }
+@media (max-width: 700px) {
+  [data-inside-ui] .plugin-name { min-width: 290px; }
+}
+[data-inside-ui][data-theme] tbody tr:hover td { background: var(--row-hover); }
+[data-inside-ui] :is(.version-tag, .status-badge, .transport-badge) { border-radius: 4px; font-size: .8rem; font-weight: 400; }
+[data-inside-ui] .version-tag { font-family: inherit; }
+[data-inside-ui][data-theme] :is(.version-tag, .status-neutral, .transport-badge) { color: var(--text); background: var(--badge); }
+/* The line above the table already says how many plugins there are */
+[data-inside-ui] .result-count { display: none; }
+[data-inside-ui] .page-header { margin: 0; }

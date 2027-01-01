@@ -28,12 +28,20 @@ function run({ search = '', framed = false, stored = null, dark = false } = {}) 
 }
 
 test('insideUi=true gives the small version', () => {
-  assert.deepEqual(run({ search: '?insideUi=true' }), { 'data-inside-ui': '' });
-  assert.deepEqual(run({ search: '?insideUi=true&theme=dark&certified=true' }), { 'data-inside-ui': '' });
+  assert.deepEqual(run({ search: '?insideUi=true' }), { 'data-inside-ui': '', 'data-theme': 'light' });
+  assert.deepEqual(run({ search: '?insideUi=true&theme=dark&certified=true' }), { 'data-inside-ui': '', 'data-theme': 'dark' });
 });
 
 test('an older Homebridge UI gets the small version too, as it uses an iframe', () => {
-  assert.deepEqual(run({ framed: true }), { 'data-inside-ui': '' });
+  assert.deepEqual(run({ framed: true }), { 'data-inside-ui': '', 'data-theme': 'light' });
+  assert.deepEqual(run({ framed: true, dark: true }), { 'data-inside-ui': '', 'data-theme': 'dark' });
+});
+
+test('the small version follows the mode and the colour of the UI, and not the choice for the docs', () => {
+  assert.deepEqual(
+    run({ search: '?insideUi=true&theme=light&color=orange', stored: 'dark', dark: true }),
+    { 'data-inside-ui': 'orange', 'data-theme': 'light' },
+  );
 });
 
 test('the normal page has the top bar, and the theme of the person or of the computer', () => {

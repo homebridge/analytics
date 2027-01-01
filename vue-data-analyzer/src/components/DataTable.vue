@@ -262,7 +262,9 @@ export default {
     viewQuery(query) {
       const { pathname, hash, search } = window.location;
       // Keep the small version for the Homebridge UI when the page loads again
-      const parts = [new URLSearchParams(search).get('insideUi') === 'true' ? 'insideUi=true' : '', query].filter(Boolean);
+      const current = new URLSearchParams(search);
+      // What the Homebridge UI sends stays in the address
+      const parts = [...['insideUi', 'theme', 'color'].filter(key => current.has(key)).map(key => `${key}=${encodeURIComponent(current.get(key))}`), query].filter(Boolean);
       window.history.replaceState(window.history.state, '', `${pathname}${parts.length > 0 ? `?${parts.join('&')}` : ''}${hash}`);
     }
   },

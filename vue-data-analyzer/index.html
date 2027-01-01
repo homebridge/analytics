@@ -16,12 +16,18 @@
         // The Homebridge UI shows this page in an iframe, and then it only needs the filters and the table.
         // Older versions of the UI do not send insideUi=true, so an iframe is enough.
         if (params.get('insideUi') === 'true' || window.self !== window.top) {
-          root.setAttribute('data-inside-ui', '');
+          // The colour theme of the UI, such as "orange". style.css has the colours, and a default for another value.
+          root.setAttribute('data-inside-ui', params.get('color') || '');
+          var uiTheme = params.get('theme');
+          if (uiTheme !== 'light' && uiTheme !== 'dark') {
+            uiTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          root.setAttribute('data-theme', uiTheme);
           return;
         }
 
         // Light or dark: first the choice of the person. The docs are on the same address and use the same key, so the
-        // choice counts for both. Inside the Homebridge UI, App.vue does this with what the UI sends.
+        // choice counts for both.
         var theme;
         try {
           theme = localStorage.getItem('docs-theme');
