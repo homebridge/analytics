@@ -354,6 +354,7 @@ export async function searchHomebridgePlugins(options = {}) {
   const requestDelayMs = options.requestDelayMs ?? 1000;
   const maxRetries = options.maxRetries ?? 2;
   const maxPages = options.maxPages ?? MAX_PLUGIN_SEARCH_PAGES;
+  const query = options.query ?? 'keywords:homebridge-plugin';
   const pluginsByName = new Map();
   let reportedTotal = null;
   let page = 0;
@@ -362,7 +363,7 @@ export async function searchHomebridgePlugins(options = {}) {
   try {
     while (keepFetching) {
       console.log(`Fetching page ${page + 1}...`);
-      const url = `https://registry.npmjs.org/-/v1/search?text=keywords:homebridge-plugin&size=${resultsPerPage}&from=${page * resultsPerPage}`;
+      const url = `https://registry.npmjs.org/-/v1/search?text=${encodeURIComponent(query).replaceAll('%3A', ':')}&size=${resultsPerPage}&from=${page * resultsPerPage}`;
       const response = await fetchWithRetry(url, { fetchFn, sleepFn, maxRetries, label: 'npm plugin search' });
       if (response.ok) {
         const data = await response.json();
@@ -400,12 +401,46 @@ export async function searchHomebridgePlugins(options = {}) {
     const effectiveLimit = Math.min(pluginLimit, reportedTotal ?? Infinity);
     const plugins = [...pluginsByName.keys()].slice(0, effectiveLimit);
     console.log(`Fetched ${plugins.length} unique plugins${reportedTotal === null ? '' : ` (npm reported ${reportedTotal})`}`);
-    return { names: plugins, reportedTotal };
+    // The search also gives the downloads of the last week, which is the number that the Homebridge UI shows
+    const downloads = new Map(plugins
+      .map(name => [name, pluginsByName.get(name).downloads?.weekly])
+      .filter(([, weekly]) => Number.isInteger(weekly)));
+    return { names: plugins, reportedTotal, downloads };
 
   } catch (error) {
     console.error('Error fetching plugin list from npm:', error);
     throw error;
   }
+}
+
+// Words that many plugins have. npm gives other plugins first for each of them, so together these searches find scoped
+// plugins that are behind the first 5,250 results of the search without a word
+const EXTRA_SEARCH_WORDS = [
+  'light', 'lock', 'camera', 'thermostat', 'sensor', 'switch', 'tv', 'garage', 'fan', 'blind', 'tuya', 'shelly',
+  'xiaomi', 'lg', 'samsung', 'roborock', 'platform', 'accessory', 'api', 'homekit', 'matter', 'http', 'mqtt', 'alarm',
+];
+const SCOPED_PLUGIN = /^@[^/]+\/homebridge-/;
+
+// Find scoped plugins that the normal search cannot reach. A search that fails only means that we find fewer of them
+export async function searchMoreScopedPlugins(knownNames, options = {}) {
+  const known = new Set(knownNames);
+  const names = [];
+  const downloads = new Map();
+  for (const word of options.words ?? EXTRA_SEARCH_WORDS) {
+    try {
+      const result = await searchHomebridgePlugins({ ...options.search, query: `keywords:homebridge-plugin ${word}`, pluginLimit: 750 });
+      for (const name of result.names) {
+        if (known.has(name) || !SCOPED_PLUGIN.test(name)) continue;
+        known.add(name);
+        names.push(name);
+        if (result.downloads.has(name)) downloads.set(name, result.downloads.get(name));
+      }
+    } catch (error) {
+      console.warn(`The extra search for "${word}" failed: ${error.message}`);
+    }
+  }
+  console.log(`Plugin discovery: ${names.length} more scoped plugins from ${(options.words ?? EXTRA_SEARCH_WORDS).length} extra searches`);
+  return { names, downloads };
 }
 
 // List every unscoped package named homebridge-* from the npm replication database.
@@ -448,12 +483,16 @@ export async function getHomebridgeNamedPackages(options = {}) {
 
 // Combine npm search (which covers scoped packages) with the uncapped homebridge-* listing
 export async function discoverHomebridgePlugins(options = {}) {
-  const { names: searchNames, reportedTotal } = await searchHomebridgePlugins(options.search);
+  const { names, reportedTotal, downloads } = await searchHomebridgePlugins(options.search);
+  const more = await searchMoreScopedPlugins(names, { search: options.search, words: options.words });
+  const searchNames = [...names, ...more.names];
   const searchSet = new Set(searchNames);
   const listedNames = await getHomebridgeNamedPackages(options.listing);
-  const candidateNames = listedNames.filter(name => !searchSet.has(name));
-  console.log(`Plugin discovery: ${searchNames.length} from search, ${candidateNames.length} additional homebridge-* candidates to verify`);
-  return { searchNames, candidateNames, reportedTotal };
+  // A scoped plugin of the previous run is checked again by name, as each run of the search can miss other ones
+  const previousNames = (options.previousNames ?? []).filter(name => SCOPED_PLUGIN.test(name));
+  const candidateNames = [...new Set([...listedNames, ...previousNames])].filter(name => !searchSet.has(name));
+  console.log(`Plugin discovery: ${searchNames.length} from search, ${candidateNames.length} additional candidates to verify`);
+  return { searchNames, candidateNames, reportedTotal, downloads: new Map([...downloads, ...more.downloads]) };
 }
 
 export function hasHomebridgePluginKeyword(keywords) {
@@ -653,6 +692,8 @@ export async function getNpmLastWeekDownloads(pluginNames, previousPlugins = new
   const scopedRequestLimit = options.scopedRequestLimit ?? NPM_SCOPED_DOWNLOAD_REQUEST_LIMIT;
   const maxRetries = options.maxRetries ?? 2;
   const now = options.now || new Date().toISOString();
+  // npm has no bulk query for scoped packages, but the search already gave the number for most of them
+  const searchDownloads = options.searchDownloads ?? new Map();
   const counts = {};
   const updatedAt = {};
   const starts = {};
@@ -664,6 +705,13 @@ export async function getNpmLastWeekDownloads(pluginNames, previousPlugins = new
     updatedAt[pluginName] = previous?.npmDownloadsUpdatedAt || null;
     starts[pluginName] = previous?.npmDownloadsStart || null;
     ends[pluginName] = previous?.npmDownloadsEnd || null;
+    if (pluginName.startsWith('@') && searchDownloads.has(pluginName)) {
+      counts[pluginName] = searchDownloads.get(pluginName);
+      updatedAt[pluginName] = now;
+      // The search does not say which days it counted
+      starts[pluginName] = null;
+      ends[pluginName] = null;
+    }
   }
 
   const unscoped = pluginNames.filter(name => !name.startsWith('@'));
@@ -857,8 +905,8 @@ export function buildCollectionSummary(run) {
     lines.push('### Discovery', '');
     lines.push('| Source | Count |', '| --- | ---: |');
     lines.push(`| npm reported total | ${reportedTotal ?? 'unknown'} |`);
-    lines.push(`| npm search (capped at 5,250) | ${searchCount} |`);
-    if (candidateCount !== null) lines.push(`| Extra packages from \`homebridge-*\` listing and the program | ${candidateCount} |`);
+    lines.push(`| npm search (first 5,250 and extra searches) | ${searchCount} |`);
+    if (candidateCount !== null) lines.push(`| Extra packages from the \`homebridge-*\` listing, the previous run and the program | ${candidateCount} |`);
     if (keptCandidates !== null) {
       lines.push(`| Extra packages with \`homebridge-plugin\` keyword | ${keptCandidates} |`);
       lines.push(`| Extra packages dropped (no keyword or fetch error) | ${candidateCount - keptCandidates} |`);
@@ -940,7 +988,7 @@ async function extractAndStoreData() {
 }
 
 async function collectPluginData(previousPlugins, run) {
-  const discovery = await discoverHomebridgePlugins();
+  const discovery = await discoverHomebridgePlugins({ previousNames: run.previousNames });
   const { searchNames, reportedTotal } = discovery;
   const program = await getCertifiedProgram(previousPlugins);
   run.programFetched = program.fetched;
@@ -953,7 +1001,7 @@ async function collectPluginData(previousPlugins, run) {
   Object.assign(run, { searchCount: searchNames.length, candidateCount: allNames.length - searchNames.length, reportedTotal });
   const packageNames = allNames.slice(0, PLUGIN_LIMIT);
   const githubDownloads = await getReleaseDownloads(readPreviousGithubDownloads());
-  const npmDownloadData = await getNpmLastWeekDownloads(packageNames, previousPlugins);
+  const npmDownloadData = await getNpmLastWeekDownloads(packageNames, previousPlugins, { searchDownloads: discovery.downloads });
 
   // Limit concurrent requests with pLimit
   const packageDetails = await Promise.all(

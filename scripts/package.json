@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test",
     "extract": "node extractAndStorePluginData.mjs",
+    "add-plugins": "node buildAddPluginsList.mjs",
     "reports": "node generateReports.mjs"
   },
   "author": "Homebridge",

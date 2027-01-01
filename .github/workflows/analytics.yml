@@ -27,6 +27,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Make the list for the Add Plugins page
+        working-directory: ./scripts
+        run: npm run add-plugins
+
       - name: Run reports
         working-directory: ./scripts
         run: npm run reports
@@ -73,13 +77,13 @@ jobs:
         run: |
           git merge origin/Source --allow-unrelated-histories -X theirs --no-edit
 
-      - name: Copy homebridge_plugins.json to docs directory
-        run: cp homebridge_plugins.json docs/
+      - name: Copy the data to docs directory
+        run: cp homebridge_plugins.json add_plugins.json docs/
 
       - name: Commit and push changes
         run: |
-          git add docs/homebridge_plugins.json
-          git commit -m "Update homebridge_plugins.json in docs directory"
+          git add docs/homebridge_plugins.json docs/add_plugins.json
+          git commit -m "Update the plugin data in docs directory"
           git push origin gh-pages --force
 
   update_vue_application:

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { addGithubStars, addIcons, addMissingVerifiedPlugins, addMovedTo, assertDiscoveryComplete, buildCollectionSummary, discoverHomebridgePlugins, extractGithubRepo, getDownloadMetrics, getHomebridgeNamedPackages, getHomebridgePlugins, getMovedPlugins, getNpmLastWeekDownloads, getPluginIcons, getReleaseDownloads, hasHomebridgePluginKeyword, resolveMovedPlugins, resolveRepository, searchHomebridgePlugins, selectHomebridgePlugins } from './extractAndStorePluginData.mjs';
+import { addGithubStars, addIcons, addMissingVerifiedPlugins, addMovedTo, assertDiscoveryComplete, buildCollectionSummary, discoverHomebridgePlugins, extractGithubRepo, getDownloadMetrics, getHomebridgeNamedPackages, getHomebridgePlugins, getMovedPlugins, getNpmLastWeekDownloads, getPluginIcons, getReleaseDownloads, hasHomebridgePluginKeyword, resolveMovedPlugins, resolveRepository, searchHomebridgePlugins, searchMoreScopedPlugins, selectHomebridgePlugins } from './extractAndStorePluginData.mjs';
 import { getPluginTransport } from '../vue-data-analyzer/src/pluginTransports.js';
 
 test('extractGithubRepo supports common npm repository formats', () => {
@@ -106,6 +106,26 @@ test('getNpmLastWeekDownloads batches unscoped packages and limits scoped reques
   assert.equal(result.counts['plugin-129'], 10);
   assert.equal(result.counts['@scope/one'], 10);
   assert.equal(result.counts['@scope/two'], 0);
+});
+
+test('getNpmLastWeekDownloads takes the number of the npm search for a scoped package, without a request', async () => {
+  const requestedUrls = [];
+  const result = await getNpmLastWeekDownloads(['@scope/one', '@scope/two'], new Map([
+    ['@scope/one', { npmDownloads: 3, npmDownloadsUpdatedAt: '2026-01-01T00:00:00.000Z', npmDownloadsStart: '2025-12-20', npmDownloadsEnd: '2025-12-26' }],
+  ]), {
+    now: '2027-01-01T00:00:00.000Z',
+    requestDelayMs: 0,
+    searchDownloads: new Map([['@scope/one', 10589]]),
+    fetchFn: async (url) => {
+      requestedUrls.push(url);
+      return { ok: true, status: 200, json: async () => ({ downloads: 5 }) };
+    },
+  });
+
+  assert.deepEqual(result.counts, { '@scope/one': 10589, '@scope/two': 5 });
+  assert.equal(result.updatedAt['@scope/one'], '2027-01-01T00:00:00.000Z');
+  assert.equal(result.starts['@scope/one'], null);
+  assert.equal(requestedUrls.length, 1);
 });
 
 test('getNpmLastWeekDownloads retains cached counts and stops after a 429', async () => {
@@ -283,11 +303,11 @@ test('searchHomebridgePlugins returns the npm reported total alongside the names
     requestDelayMs: 0,
     fetchFn: async () => ({
       ok: true,
-      json: async () => ({ total: 9, objects: [{ package: { name: 'plugin-1' } }, { package: { name: 'plugin-2' } }] }),
+      json: async () => ({ total: 9, objects: [{ package: { name: 'plugin-1' }, downloads: { weekly: 12 } }, { package: { name: 'plugin-2' } }] }),
     }),
   });
 
-  assert.deepEqual(result, { names: ['plugin-1', 'plugin-2'], reportedTotal: 9 });
+  assert.deepEqual(result, { names: ['plugin-1', 'plugin-2'], reportedTotal: 9, downloads: new Map([['plugin-1', 12]]) });
 });
 
 test('getHomebridgeNamedPackages pages through the listing by key without repeating rows', async () => {
@@ -350,7 +370,49 @@ test('discoverHomebridgePlugins adds listed packages that npm search could not r
     searchNames: ['homebridge-a', '@scope/homebridge-b'],
     candidateNames: ['homebridge-c'],
     reportedTotal: 3,
+    downloads: new Map(),
   });
+});
+
+// A fake npm search: a search without a word gives only the first plugin
+function fakeSearch(byWord, requestedUrls = []) {
+  return {
+    requestDelayMs: 0,
+    maxRetries: 0,
+    fetchFn: async (url) => {
+      requestedUrls.push(url);
+      const word = new URL(url).searchParams.get('text').split(' ')[1] ?? '';
+      if (!byWord[word]) return { ok: false, status: 500, statusText: 'broken' };
+      return { ok: true, json: async () => ({ total: 9, objects: byWord[word].map(name => ({ package: { name }, downloads: { weekly: 7 } })) }) };
+    },
+  };
+}
+
+test('searchMoreScopedPlugins finds scoped plugins with a word, each one once, and goes on after a failed search', async () => {
+  const result = await searchMoreScopedPlugins(['@a/homebridge-known'], {
+    words: ['light', 'broken', 'lock'],
+    search: fakeSearch({ light: ['@a/homebridge-known', '@b/homebridge-light', '@b/other', 'homebridge-plain'], lock: ['@b/homebridge-light', '@c/homebridge-lock'] }),
+  });
+
+  assert.deepEqual(result, {
+    names: ['@b/homebridge-light', '@c/homebridge-lock'],
+    downloads: new Map([['@b/homebridge-light', 7], ['@c/homebridge-lock', 7]]),
+  });
+});
+
+test('discoverHomebridgePlugins adds the extra searches, and checks the scoped plugins of the previous run again', async () => {
+  const requestedUrls = [];
+  const result = await discoverHomebridgePlugins({
+    words: ['light'],
+    previousNames: ['@b/homebridge-light', '@old/homebridge-lamp', 'homebridge-gone'],
+    search: fakeSearch({ '': ['homebridge-a'], light: ['@b/homebridge-light'] }, requestedUrls),
+    listing: { fetchFn: async () => ({ ok: true, json: async () => ({ rows: [{ id: 'homebridge-a' }] }) }) },
+  });
+
+  assert.deepEqual(result.searchNames, ['homebridge-a', '@b/homebridge-light']);
+  assert.deepEqual(result.candidateNames, ['@old/homebridge-lamp']);
+  assert.equal(result.downloads.get('@b/homebridge-light'), 7);
+  assert.match(requestedUrls[0], /text=keywords:homebridge-plugin&size=250&from=0$/);
 });
 
 test('hasHomebridgePluginKeyword matches arrays and strings case-insensitively', () => {
