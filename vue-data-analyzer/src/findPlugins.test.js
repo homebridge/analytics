@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BRANDS, findPlugins, getInstalled, getShelves, getUnknownName, prepareList, SORTS, TYPES } from './findPlugins.js';
+import { BRANDS, findPlugins, getBrands, getInstalled, getShelves, getUnknownName, prepareList, SORTS, TYPES } from './findPlugins.js';
 import { ICONS } from './icons.js';
 
 const day = days => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -103,6 +103,40 @@ test('only the full name of a plugin that is not in the list can be looked up', 
 test('each type has an icon, and the brands are all different', () => {
   for (const type of TYPES) assert.ok(ICONS[type], type);
   assert.equal(new Set(BRANDS.map(brand => brand.name)).size, BRANDS.length);
+});
+
+test('the start page has the 12 brands with the most downloads, the highest first', () => {
+  const list = [
+    plugin('homebridge-wemo', { check: 'certified', week: 30 }),
+    plugin('homebridge-shelly-energy', { check: 'certified', week: 20 }),
+    plugin('@me/homebridge-shelly-matter', { check: 'awaiting', week: 20 }),
+    plugin('homebridge-tahoma', { check: 'awaiting', week: 35 }),
+    plugin('homebridge-other', { check: 'awaiting', displayName: 'Rainbird Garden', week: 25 }),
+  ];
+  const brands = getBrands(list);
+  assert.equal(brands.length, 12);
+  assert.deepEqual(brands.slice(0, 4).map(({ name, week }) => [name, week]), [['Shelly', 40], ['Somfy', 35], ['Wemo', 30], ['Rain Bird', 25]]);
+});
+
+test('a click on a brand finds the plugin that brought it there', () => {
+  for (const { name, words = [name.toLowerCase()] } of BRANDS) {
+    const own = plugin(`homebridge-${words[0]}`, { check: 'awaiting', week: 1000 });
+    const brand = getBrands([own]).at(0);
+    assert.equal(brand.name, name);
+    assert.deepEqual(names([own, plugin('homebridge-home-rain-connect')], { query: brand.query }), [own.name], name);
+  }
+});
+
+test('a plugin without a check, or with a brand only in its description, does not count for a brand', () => {
+  const week = plugins => getBrands(plugins).find(brand => brand.name === 'Ring')?.week ?? 0;
+  const ring = plugin('homebridge-ring', { check: 'awaiting', week: 7 });
+  assert.equal(week([ring]), 7);
+  assert.equal(week([
+    ring,
+    plugin('homebridge-ring-new', { week: 17000 }),
+    plugin('homebridge-lamp', { check: 'certified', description: 'Like ring', keywords: 'ring', week: 500 }),
+    plugin('homebridge-monitoring', { check: 'certified', week: 500 }),
+  ]), 7);
 });
 
 test('6,000 plugins are searched well within the time of a key press', () => {
