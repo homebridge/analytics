@@ -9,7 +9,7 @@
 
       <a class="brand" href="https://developers.homebridge.io/analytics/">
         <img :src="logo" width="36" height="36" alt="" />
-        <span>Homebridge <span class="brand-light">Plugins</span></span>
+        <span>Homebridge</span>
       </a>
 
       <nav id="site-links" :class="['site-links', { open: menuOpen }]" aria-label="Homebridge sites">
@@ -113,8 +113,7 @@ export default {
 .bar { display: flex; align-items: center; gap: .25rem; max-width: 100rem; height: 63px; margin: 0 auto; padding: 0 .75rem; }
 a:hover { text-decoration: none; }
 .site-header a:focus-visible, .site-header button:focus-visible { border-radius: 4px; outline: 3px solid #c084ff; outline-offset: 2px; }
-.brand { display: flex; align-items: center; gap: .625rem; margin-right: auto; color: #fff; font-family: var(--font-heading); font-size: 1.375rem; font-weight: 700; white-space: nowrap; }
-.brand-light { color: #cfc6e2; font-weight: 400; }
+.brand { display: flex; align-items: center; gap: .625rem; margin-right: auto; color: #fff; font-family: var(--font-heading); font-size: 1.375rem; font-weight: 700; line-height: 1.65; white-space: nowrap; }
 .icon-button { display: inline-grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 8px; padding: 0; color: #cfc6e2; background: none; cursor: pointer; }
 .site-links a { display: flex; align-items: center; height: 44px; border-radius: 8px; padding: 0 .875rem; color: #cfc6e2; font-weight: 600; }
 .icon-button:hover, .site-links a:hover { color: #fff; background: rgb(255 255 255 / 10%); }
