@@ -468,11 +468,15 @@ tbody tr:hover td { background: #faf8fd; }
 [data-inside-ui] .plugin-title { gap: 16px; line-height: 1.4; }
 [data-inside-ui] .plugin-title a { color: var(--text); font-size: 1rem; font-weight: 300; }
 [data-inside-ui] .filters input::placeholder, [data-inside-ui][data-theme="dark"] .filters input::placeholder { color: var(--muted); }
+[data-inside-ui] .ui-actions { display: flex; flex: none; margin-left: auto; }
+[data-inside-ui] .ui-actions button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 4px; padding: 0; color: var(--muted); background: none; cursor: pointer; }
+[data-inside-ui] .ui-actions button:hover { color: var(--accent); background: var(--accent-soft); }
+[data-inside-ui] .plugin-name:has(.ui-actions) { min-width: 480px; max-width: 530px; }
 [data-inside-ui] .moved-note { font-weight: 300; }
 [data-inside-ui] .moved-note, [data-inside-ui] .plugin-title .moved-note a { font-size: .8rem; }
 [data-inside-ui] .plugin-icon { width: 44px; height: 44px; border-radius: 10px; }
 @media (max-width: 700px) {
-  [data-inside-ui] .plugin-name { min-width: 290px; }
+  [data-inside-ui] .plugin-name, [data-inside-ui] .plugin-name:has(.ui-actions) { min-width: 290px; }
 }
 [data-inside-ui][data-theme] tbody tr:hover td { background: var(--row-hover); }
 [data-inside-ui] :is(.version-tag, .status-badge, .transport-badge) { border-radius: 4px; font-size: .8rem; font-weight: 400; }
