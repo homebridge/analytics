@@ -103,7 +103,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.25; }
 }
 .result-count strong { font-size: 1.5rem; line-height: 1.15; }
 .result-count span { color: var(--muted); font-size: .78rem; }
-/* Only for a phone, where the filters themselves are further down the page */
+/* Only for a narrow screen, where the filters themselves are further down the page */
 .result-count .active-filters { display: none; }
 
 .filters {
@@ -300,6 +300,68 @@ tbody tr:hover td { background: #faf8fd; }
 .sorted-asc::after { content: " \2191"; color: var(--accent); }
 .sorted-desc::after { content: " \2193"; color: var(--accent); }
 
+/* One block for each plugin, on a narrow screen */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sort-bar { display: flex; align-items: center; gap: 8px; margin: 12px 0; color: var(--muted); font-size: .875rem; }
+.sort-bar label { flex: none; margin-left: 2px; }
+.sort-bar .comparison-select { flex: 1; min-width: 0; max-width: 320px; }
+/* Below 16px, an iPhone zooms in when a field is tapped */
+.sort-bar select { appearance: none; width: 100%; height: 44px; border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 28px 0 10px; color: var(--text); background: var(--surface); font-size: 16px; cursor: pointer; }
+.sort-bar button, .block-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 0 12px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: .875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.plugin-blocks { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.plugin-block {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 12px 4px;
+  background: var(--surface);
+  /* The browser skips the blocks that are not on the screen, so a long list scrolls as well as a short one */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 190px;
+}
+.block-title { display: flex; align-items: center; gap: 12px; }
+.block-title h2 { flex: 1; min-width: 0; margin: 0; font-family: inherit; font-size: 1rem; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.block-title h2 a { display: flex; align-items: center; min-height: 44px; }
+.block-shield { flex: none; width: 24px; height: 24px; }
+.block-shield.block-shield { background: none; }
+/* No short `background` here, as that takes away the picture of .certification-certified::before */
+.block-shield::before { display: block; width: 100%; height: 100%; background-position: center; background-size: contain; background-repeat: no-repeat; content: ""; }
+.plugin-block .moved-note { margin: 10px 0 12px; font-size: .8rem; line-height: 1.4; overflow-wrap: anywhere; }
+/* Easy to tap, without more space between the lines */
+.plugin-block .moved-note a { padding: 15px 0; }
+.block-description { display: -webkit-box; overflow: hidden; margin: 8px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.4; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.block-facts { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 10px 0 0; padding: 0; color: var(--text); font-size: .8rem; font-variant-numeric: tabular-nums; list-style: none; }
+.block-facts li { white-space: nowrap; }
+.block-facts .data-warning { margin-left: 0; }
+.block-buttons { display: flex; align-items: center; justify-content: space-between; }
+.more-button { display: inline-flex; align-items: center; gap: 9px; min-width: 44px; min-height: 44px; border: 0; padding: 0 12px 0 0; color: var(--accent); background: none; font-size: .875rem; font-weight: 600; cursor: pointer; }
+.more-button::after { width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); content: ""; }
+.more-button[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(225deg); }
+.block-more { border-top: 1px solid var(--border); padding: 10px 0 8px; color: var(--text); font-size: .875rem; }
+.block-more dl { margin: 0; }
+.block-more dl > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 32px; }
+.block-more dt { color: var(--muted); }
+.block-more dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; }
+.star-warning { margin: 0 0 8px; line-height: 1.4; }
+.star-warning .data-warning { margin-left: 0; }
+.block-links { display: flex; gap: 8px; margin-top: 10px; }
+.block-links a { flex: 1; }
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color: #d9d4e5;
@@ -342,6 +404,7 @@ tbody tr:hover td { background: #faf8fd; }
   --muted: #a69dbd;
   --heading: #f4f1fa;
   --accent: #c99aff;
+  --warning: #fbbf24;
   --accent-soft: #2e2145;
   --positive: #6fd6a7;
   --positive-soft: #193c31;
@@ -359,7 +422,8 @@ tbody tr:hover td { background: #faf8fd; }
 :root[data-theme="dark"] .filter-fields > .active-filter { border-color: #c99aff; }
 :root[data-theme="dark"] .filters input::placeholder { color: #a69dbd; }
 
-@media (max-width: 700px) {
+/* The same width as NARROW_SCREEN in narrowScreen.js. Here each plugin is a block and not a row */
+@media (max-width: 899.98px) {
   .container { padding: 14px; }
   .page-header { align-items: flex-start; flex-direction: column; gap: 14px; }
   .result-count { padding-left: 12px; }
@@ -368,7 +432,7 @@ tbody tr:hover td { background: #faf8fd; }
   .filters { padding: 12px 14px; }
   .filter-heading { margin-bottom: 0; }
   .filter-heading p { display: none; }
-  .filter-heading button { min-height: 40px; }
+  .filter-heading button { min-height: 44px; }
   .filter-heading .filter-toggle { display: block; }
   .filter-fields { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; margin-top: 12px; }
   .filters-open .filter-fields { display: grid; }
@@ -376,12 +440,11 @@ tbody tr:hover td { background: #faf8fd; }
   .active-filter input, .active-filter .option-button, .filters .active-filter select { border-color: var(--accent); }
   .filter-field:has(.comparison-field) { grid-column: 1 / -1; }
   /* Below 16px, an iPhone zooms in when a field is tapped */
-  .filters input, .filters select, .option-button { height: 42px; font-size: 16px; }
+  .filters input, .filters select, .option-button { height: 44px; font-size: 16px; }
   .option-list { right: 0; left: 0; }
-  .option-list label { padding: 10px 7px; }
+  .option-list label { min-height: 44px; }
 .summary span { display: none; }
   .summary .quality-legend, .summary .program-note { display: inline; }
-  .table-container { max-height: 72vh; }
 }
 
 /*
@@ -475,9 +538,6 @@ tbody tr:hover td { background: #faf8fd; }
 [data-inside-ui] .moved-note { font-weight: 300; }
 [data-inside-ui] .moved-note, [data-inside-ui] .plugin-title .moved-note a { font-size: .8rem; }
 [data-inside-ui] .plugin-icon { width: 44px; height: 44px; border-radius: 10px; }
-@media (max-width: 700px) {
-  [data-inside-ui] .plugin-name, [data-inside-ui] .plugin-name:has(.ui-actions) { min-width: 290px; }
-}
 [data-inside-ui][data-theme] tbody tr:hover td { background: var(--row-hover); }
 [data-inside-ui] :is(.version-tag, .status-badge, .transport-badge) { border-radius: 4px; font-size: .8rem; font-weight: 400; }
 [data-inside-ui] .version-tag { font-family: inherit; }
@@ -485,3 +545,19 @@ tbody tr:hover td { background: #faf8fd; }
 /* The line above the table already says how many plugins there are */
 [data-inside-ui] .result-count { display: none; }
 [data-inside-ui] .page-header { margin: 0; }
+/* The blocks, as the cards of the UI */
+[data-inside-ui] .sort-bar { font-weight: 300; }
+[data-inside-ui] .sort-bar select { background: var(--field); }
+[data-inside-ui] .plugin-block { border-radius: 6px; }
+[data-inside-ui] .block-title h2 { font-weight: 400; }
+[data-inside-ui] :is(.block-description, .block-facts, .block-more) { font-weight: 300; }
+[data-inside-ui] .more-button { color: var(--text); font-weight: 400; }
+[data-inside-ui] .plugin-block .ui-actions button { width: 44px; height: 44px; }
+/* The UI has a margin around the frame, so on the smallest phones only 288px is left */
+[data-inside-ui] body { min-width: 0; }
+@media (max-width: 319.98px) {
+  .filter-heading { gap: 8px; }
+  .filter-count { margin-left: 4px; padding: 2px 6px; }
+  [data-inside-ui] .filter-heading button { padding: 6px 9px; font-size: .8rem; }
+  .block-facts { column-gap: 7px; font-size: .74rem; }
+}

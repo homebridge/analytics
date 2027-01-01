@@ -49,3 +49,8 @@ test('the normal page has the top bar, and the theme of the person or of the com
   assert.deepEqual(run({ search: '?insideUi=false', dark: true }), { 'data-theme': 'dark' });
   assert.deepEqual(run({ stored: 'light', dark: true }), { 'data-theme': 'light' });
 });
+
+test('the small version fits in the frame of the UI on the smallest phones', () => {
+  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-inside-ui\] body \{ min-width: 0; \}/);
+});
