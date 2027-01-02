@@ -47,6 +47,7 @@ const ENGLISH = {
   sensors: 'Sensors',
   energy: 'Energy',
   garden: 'Garden',
+  voice: 'Voice',
   popular: 'Popular and Certified',
   new: 'New and Certified',
   found: 'Plugins found: {{ count }}',

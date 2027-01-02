@@ -1,7 +1,7 @@
 // The logic of the "Add Plugins" page. Its list is made by scripts/buildAddPluginsList.mjs
 
 // In the order of the page. The list has the same names in `types`
-export const TYPES = ['cameras', 'lights', 'climate', 'security', 'doors', 'media', 'cleaning', 'sensors', 'energy', 'garden'];
+export const TYPES = ['cameras', 'lights', 'climate', 'security', 'doors', 'media', 'cleaning', 'sensors', 'energy', 'garden', 'voice'];
 
 // The start page shows the brands with the most downloads, see getBrands. `icon` is one of
 // homebridge/plugins. `words` is for a brand with another spelling in the names of its plugins. A click searches for the first
