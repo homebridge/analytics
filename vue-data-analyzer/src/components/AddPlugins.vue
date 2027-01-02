@@ -33,7 +33,7 @@
       <section>
         <h2>{{ t('brands') }}</h2>
         <div class="add-row add-brands">
-          <button v-for="brand in BRANDS" :key="brand.name" type="button" @click="show({ query: brand.name })"><img :src="getPluginIcon({ icon: `icons/${brand.icon}.png` })" alt="" />{{ brand.name }}</button>
+          <button v-for="brand in brands" :key="brand.name" type="button" @click="show({ query: brand.query })"><img :src="getPluginIcon({ icon: `icons/${brand.icon}.png` })" alt="" />{{ brand.name }}</button>
         </div>
       </section>
       <section>
@@ -67,7 +67,7 @@
 
 <script>
 import { markRaw } from 'vue';
-import { BRANDS, findPlugins, getShelves, getUnknownName, prepareList, SORTS, TYPES } from '../findPlugins.js';
+import { findPlugins, getBrands, getShelves, getUnknownName, prepareList, SORTS, TYPES } from '../findPlugins.js';
 import { nextBlockLimit, BLOCKS_PER_STEP } from '../narrowScreen.js';
 import { getPluginIcon } from '../pluginIcon.js';
 import { askUi } from '../uiActions.js';
@@ -87,7 +87,6 @@ export default {
   components: { AddPluginCard, Icon },
   data() {
     return {
-      BRANDS,
       FILTER_GROUPS,
       SORT_KEYS,
       TYPES,
@@ -100,6 +99,7 @@ export default {
       // Thousands of plugins do not change, so Vue does not have to watch them
       list: markRaw([]),
       prepared: markRaw([]),
+      brands: markRaw([]),
       shelves: markRaw([]),
       limit: BLOCKS_PER_STEP,
     };
@@ -142,6 +142,7 @@ export default {
       const response = await fetch(`${import.meta.env.BASE_URL}add_plugins.json`, { cache: 'no-cache' });
       if (!response.ok) throw new Error(`${response.status}`);
       const list = await response.json();
+      this.brands = markRaw(getBrands(list));
       this.shelves = markRaw(getShelves(list));
       this.prepared = markRaw(prepareList(list));
       this.list = markRaw(list);

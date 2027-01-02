@@ -36,6 +36,15 @@ test('a plugin has only the fields with a value', () => {
   }]);
 });
 
+test('only a plugin with the keyword for it is in the voice category', () => {
+  const list = build([
+    plugin('homebridge-a', { keywords: ['homebridge-plugin', 'hb-voice-assistant'] }),
+    plugin('homebridge-b', { keywords: ['HB-Voice-Assistant'] }),
+    plugin('homebridge-alexa-c', { description: 'A voice assistant', keywords: ['alexa', 'voice', 'voice-assistant'] }),
+  ]);
+  assert.deepEqual(list.map(({ types }) => types), [['lights', 'voice'], ['lights', 'voice'], undefined]);
+});
+
 test('the plugin list of the UI gives the nice name, the author, the icon, the shield and the numbers', () => {
   const [result] = build([plugin('@scope/homebridge-example', { githubStars: 3, homebridge2ready: 'Supported' })], {
     '@scope/homebridge-example': { n: 'Example', a: 'author', i: 'example-icon', open: [], stars: 50, downloads: 9000, bundleWeek: 20 },

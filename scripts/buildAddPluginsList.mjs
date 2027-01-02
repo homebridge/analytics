@@ -31,6 +31,10 @@ const TYPES = {
   garden: /\b(irrigation|sprinklers?|garden|pool|spa|watering)\b/,
 };
 
+// A plugin that lets a voice assistant control Homebridge has this keyword. Other words do not work for this type, as they
+// are also in plugins that work the other way, or that only mention an assistant
+const VOICE_KEYWORD = 'hb-voice-assistant';
+
 function getKeywords(keywords) {
   const list = Array.isArray(keywords) ? keywords : typeof keywords === 'string' ? keywords.split(/[\s,]+/) : [];
   return [...new Set(list.filter(keyword => typeof keyword === 'string').map(keyword => keyword.trim().toLowerCase()).filter(Boolean))];
@@ -60,6 +64,7 @@ export function buildAddPluginsList(plugins, uiList) {
       const text = [plugin.name.split('/').at(-1).replaceAll('-', ' '), ...useful, description.toLowerCase()].join(' ; ');
       const supportsMatter = keywords.includes('supports-matter');
       const types = Object.keys(TYPES).filter(type => TYPES[type].test(text));
+      if (keywords.includes(VOICE_KEYWORD)) types.push('voice');
       // Stars that may be for another project are left out, see findRepoPackage
       const stars = extra.stars ?? (plugin.repoPackage === undefined ? plugin.githubStars : undefined);
       return {

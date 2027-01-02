@@ -19,3 +19,8 @@ test('the Add Plugins page comes in place of the table, and does not load the la
   assert.match(app, /addPlugins: isAddPluginsView\(\),/);
   assert.match(app, /if \(!this\.addPlugins\) this\.fetchPlugins\(\);/);
 });
+
+test('nothing on the Add Plugins page sticks out of the frame, so a phone cannot move it sideways', async () => {
+  const css = await readFile(new URL('./add-plugins.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /margin(-\w+)?:[^;]*\s-\d/);
+});

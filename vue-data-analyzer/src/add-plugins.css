@@ -87,7 +87,6 @@
 }
 @media (max-width: 883.98px) { .add-shelf > :nth-child(n + 4) { display: none; } }
 @media (max-width: 559.98px) {
-  .add-row { margin-right: -16px; padding-right: 16px; }
   .add-filter-button span { display: none; }
   /* The sign says it, and the version line needs the space */
   .add-installed span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

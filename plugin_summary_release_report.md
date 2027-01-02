@@ -1,8 +1,8 @@
-# Plugin Summary Report (Based on Latest Release) - Fri Jan 01 2027
+# Plugin Summary Report (Based on Latest Release) - Sat Jan 02 2027
 
 **Filters Applied:**
 - In the Certified by Homebridge program: true
-- Latest Release within 12 months: Thu Jan 01 2026 - Fri Jan 01 2027
+- Latest Release within 12 months: Fri Jan 02 2026 - Sat Jan 02 2027
 - Homebridge 2 Ready: Not ready
 
 **Total Plugins Homebridge 2 Ready:** 635<br>
@@ -21,7 +21,7 @@
 | homebridge-clearlight-sauna | Brad Aurisch | 2026-04-13T08:44:28.219Z | 89 | false | Not ready |
 | homebridge-coviva-hager | Tyler Saxton | 2026-12-14T23:54:44.014Z | 218 | false | Not ready |
 | homebridge-davis-2 | Brendan Keyport | 2026-07-29T23:41:38.907Z | 83 | false | Not ready |
-| homebridge-diffuser-spray | KelixAU | 2026-12-29T08:16:26.116Z | 1432 | true | Not ready |
+| homebridge-diffuser-spray | KelixAU | 2026-12-29T08:16:26.116Z | 1432 | false | Not ready |
 | homebridge-dolphin | nitaybz | 2026-12-03T09:27:31.291Z | 147 | false | Not ready |
 | homebridge-egreat-androidtv | Carlos Gamez | 2026-05-10T02:38:49.285Z | 70 | false | Not ready |
 | homebridge-eltako-minisafe2 | awaescher | 2026-08-04T09:44:37.389Z | 137 | false | Not ready |

@@ -1,23 +1,60 @@
 // The logic of the "Add Plugins" page. Its list is made by scripts/buildAddPluginsList.mjs
 
 // In the order of the page. The list has the same names in `types`
-export const TYPES = ['cameras', 'lights', 'climate', 'security', 'doors', 'media', 'cleaning', 'sensors', 'energy', 'garden'];
+export const TYPES = ['cameras', 'lights', 'climate', 'security', 'doors', 'media', 'cleaning', 'sensors', 'energy', 'garden', 'voice'];
 
-// A click on a brand is the same as typing its name. `icon` is one of homebridge/plugins
+// The start page shows the brands with the most downloads, see getBrands. `icon` is one of
+// homebridge/plugins. `words` is for a brand with another spelling in the names of its plugins. A click searches for the first
 export const BRANDS = [
-  { name: 'Govee', icon: 'homebridge-govee' },
-  { name: 'Ring', icon: 'homebridge-ring' },
-  { name: 'eufy', icon: 'homebridge-eufy' },
-  { name: 'Hue', icon: 'homebridge-hue' },
-  { name: 'SwitchBot', icon: 'homebridge-switchbot' },
-  { name: 'Meross', icon: 'homebridge-meross' },
-  { name: 'Roborock', icon: 'homebridge-roborock-matter' },
-  { name: 'LG', icon: 'homebridge-lgtv-controls' },
-  { name: 'Nest', icon: 'homebridge-nest-accfactory' },
+  { name: 'August', icon: 'homebridge-august' },
+  { name: 'Bambu Lab', icon: 'homebridge-bambu-lab', words: ['bambu'] },
+  { name: 'Broadlink', icon: 'homebridge-broadlink-hub' },
+  { name: 'Dahua', icon: 'homebridge-dahua-vto' },
+  { name: 'Daikin', icon: 'homebridge-daikin-local-platform' },
+  { name: 'Denon', icon: 'homebridge-denon-soundmode' },
+  { name: 'Dreo', icon: 'homebridge-dreo' },
+  { name: 'Dyson', icon: 'homebridge-dyson-bp01' },
+  { name: 'EcoFlow', icon: 'homebridge-ecoflow' },
   { name: 'Ecovacs', icon: 'homebridge-ecovacs' },
+  { name: 'eufy', icon: 'homebridge-eufy' },
+  { name: 'eWeLink', icon: 'homebridge-ewelink' },
+  { name: 'FRITZ!', icon: 'homebridge-fritz-platform', words: ['fritz'] },
+  { name: 'Govee', icon: 'homebridge-govee' },
+  { name: 'Harmony', icon: 'homebridge-harmony-home-control' },
+  { name: 'Hive', icon: 'homebridge-hive-thermostat' },
+  { name: 'Home Connect', icon: 'homebridge-homeconnect', words: ['homeconnect'] },
+  { name: 'Honeywell', icon: 'homebridge-honeywell-totalconnect' },
+  { name: 'Hue', icon: 'homebridge-hue' },
+  { name: 'Kasa', icon: 'homebridge-kasa-python' },
+  { name: 'LG', icon: 'homebridge-lgtv-controls' },
+  { name: 'Lutron', icon: 'homebridge-lutron' },
+  { name: 'Meross', icon: 'homebridge-meross' },
+  { name: 'Midea', icon: 'homebridge-midea-platform' },
+  { name: 'Nest', icon: 'homebridge-nest' },
+  { name: 'Panasonic', icon: 'homebridge-panasonic-ac-platform' },
+  { name: 'Rain Bird', icon: 'homebridge-rainbird', words: ['rainbird'] },
+  { name: 'Resideo', icon: 'homebridge-resideo' },
+  { name: 'Ring', icon: 'homebridge-ring' },
+  { name: 'Roborock', icon: 'homebridge-roborock-matter' },
+  { name: 'Roomba', icon: 'homebridge-roomba' },
+  { name: 'Samsung', icon: 'homebridge-samsung-local' },
+  { name: 'Sensibo', icon: 'homebridge-sensibo-ac' },
+  { name: 'Shark', icon: 'homebridge-sharkiq' },
+  { name: 'Shelly', icon: 'homebridge-shelly-energy' },
+  { name: 'SmartThings', icon: 'homebridge-smartthings-oauth' },
+  { name: 'Somfy', icon: 'homebridge-tahoma', words: ['somfy', 'tahoma'] },
+  { name: 'Sonos', icon: 'homebridge-zp' },
+  { name: 'Sony', icon: 'homebridge-bravia-enhanced', words: ['sony', 'bravia'] },
+  { name: 'SwitchBot', icon: 'homebridge-switchbot' },
+  { name: 'tado°', icon: 'homebridge-tado', words: ['tado'] },
+  { name: 'Tuya', icon: 'homebridge-tuya' },
+  { name: 'UniFi', icon: 'homebridge-unifi-protect' },
+  { name: 'Velux', icon: 'homebridge-velux' },
   { name: 'Wemo', icon: 'homebridge-wemo' },
-  { name: 'Tuya', icon: 'homebridge-tuya-auto' },
+  { name: 'Xiaomi', icon: 'homebridge-xiaomi-mi', words: ['xiaomi', 'miot'] },
+  { name: 'Yamaha', icon: 'homebridge-yamaha-receiver' },
 ];
+const BRANDS_SHOWN = 12;
 
 function daysAgo(days) {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -104,6 +141,23 @@ export function findPlugins(prepared, { query = '', type = null, filters = [], s
   return found
     .sort((a, b) => (order ? order(a.plugin, b.plugin) : a.match - b.match || a.rank.localeCompare(b.rank)) || byWeek(a.plugin, b.plugin))
     .map(({ plugin }) => plugin);
+}
+
+// The brands with the most downloads in the last week. Only the name of a plugin counts, and only a plugin in the certified
+// program: otherwise many releases of an unknown plugin, or extra words in its description, could bring a brand here
+export function getBrands(list) {
+  const plugins = list.filter(plugin => plugin.check).map(({ name, displayName, week }) => ({
+    week: week ?? 0,
+    words: getWords(`${name.split('/').at(-1)} ${displayName ?? ''}`),
+  }));
+  return BRANDS
+    .map((brand) => {
+      const { name, words = [name.toLowerCase()] } = brand;
+      const own = plugins.filter(plugin => plugin.words.some(word => words.some(start => word.startsWith(start))));
+      return { ...brand, query: brand.words?.[0] ?? name, week: own.reduce((sum, plugin) => sum + plugin.week, 0) };
+    })
+    .sort(byWeek)
+    .slice(0, BRANDS_SHOWN);
 }
 
 // The cards of the start page. `filters` and `sort` are what "Show all" sets

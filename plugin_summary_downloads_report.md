@@ -1,4 +1,4 @@
-# Plugin Summary Report (Based on npm Downloads Last Week) - Fri Jan 01 2027
+# Plugin Summary Report (Based on npm Downloads Last Week) - Sat Jan 02 2027
 
 **Filters Applied:**
 - In the Certified by Homebridge program: true
@@ -61,7 +61,7 @@
 | homebridge-denon-heos | Nicolas Neubauer, Mart van Vliet | 2020-11-05T17:47:30.970Z | 247 | false | Not ready |
 | homebridge-device-alive | Marc Veens | 2021-03-14T13:30:38.441Z | 60 | false | Not ready |
 | homebridge-deye | Icesand Sora | 2022-03-06T08:21:15.959Z | 58 | false | Not ready |
-| homebridge-diffuser-spray | KelixAU | 2026-12-29T08:16:26.116Z | 1432 | true | Not ready |
+| homebridge-diffuser-spray | KelixAU | 2026-12-29T08:16:26.116Z | 1432 | false | Not ready |
 | homebridge-dolphin | nitaybz | 2026-12-03T09:27:31.291Z | 147 | false | Not ready |
 | homebridge-doorbird | HJDHJD https://github.com/hjdhjd | 2020-08-27T16:57:09.199Z | 78 | false | Not ready |
 | homebridge-dreamscreen-rm | NeoRame | 2022-07-17T07:25:27.439Z | 42 | false | Not ready |
