@@ -47,6 +47,8 @@ const ENGLISH = {
   sensors: 'Sensors',
   energy: 'Energy',
   garden: 'Garden',
+  voice: 'Voice Assistants',
+  assistant_devices: 'Alexa and Google Devices',
   popular: 'Popular and Certified',
   new: 'New and Certified',
   found: 'Plugins found: {{ count }}',

@@ -31,6 +31,24 @@ const TYPES = {
   garden: /\b(irrigation|sprinklers?|garden|pool|spa|watering)\b/,
 };
 
+// The plugins that let a voice assistant control Homebridge. Their names and descriptions look the same as those of plugins
+// that work the other way, so this is a list: add a new one here
+const VOICE_PLUGINS = new Set([
+  'homebridge-alexa', 'homebridge-gsh', 'homebridge-gsh-kazari', 'homebridge-touchwand-google', 'homebridge-local-alexa-relay',
+  'homebridge-g-on-alice',
+]);
+
+// The other plugins for Alexa and Google Home, which mostly bring their devices to HomeKit. Only the name counts, as many
+// plugins for other devices also mention an assistant in their keywords or description
+const ASSISTANT_DEVICES = /\b(alexa|google home|google assistant|google to homebridge|voicehub)\b/;
+
+function getTypes(name, text) {
+  const types = Object.keys(TYPES).filter(type => TYPES[type].test(text));
+  if (VOICE_PLUGINS.has(name)) types.push('voice');
+  else if (ASSISTANT_DEVICES.test(name.split('/').at(-1).replaceAll('-', ' '))) types.push('assistant_devices');
+  return types;
+}
+
 function getKeywords(keywords) {
   const list = Array.isArray(keywords) ? keywords : typeof keywords === 'string' ? keywords.split(/[\s,]+/) : [];
   return [...new Set(list.filter(keyword => typeof keyword === 'string').map(keyword => keyword.trim().toLowerCase()).filter(Boolean))];
@@ -59,7 +77,7 @@ export function buildAddPluginsList(plugins, uiList) {
       const description = typeof plugin.description === 'string' && plugin.description !== 'No description provided' ? plugin.description : '';
       const text = [plugin.name.split('/').at(-1).replaceAll('-', ' '), ...useful, description.toLowerCase()].join(' ; ');
       const supportsMatter = keywords.includes('supports-matter');
-      const types = Object.keys(TYPES).filter(type => TYPES[type].test(text));
+      const types = getTypes(plugin.name, text);
       // Stars that may be for another project are left out, see findRepoPackage
       const stars = extra.stars ?? (plugin.repoPackage === undefined ? plugin.githubStars : undefined);
       return {

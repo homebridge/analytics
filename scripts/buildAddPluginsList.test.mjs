@@ -36,6 +36,20 @@ test('a plugin has only the fields with a value', () => {
   }]);
 });
 
+test('only a plugin that lets an assistant control Homebridge is a voice assistant', () => {
+  const list = build([
+    plugin('homebridge-alexa', { description: 'Control your Homebridge devices with Amazon Alexa.' }),
+    plugin('homebridge-gsh', { description: 'Google Smart Home' }),
+    plugin('homebridge-alexa-smarthome', { description: 'Control devices connected to Alexa' }),
+    plugin('@scope/homebridge-google-home-sync', { description: 'Import Google Home devices' }),
+    plugin('homebridge-example', { description: 'Also works with Alexa and Google Home', keywords: ['alexa'] }),
+    plugin('homebridge-google-nest', { description: 'Nest' }),
+  ]);
+  assert.deepEqual(list.map(({ types }) => types?.filter(type => ['voice', 'assistant_devices'].includes(type)) ?? []), [
+    ['voice'], ['voice'], ['assistant_devices'], ['assistant_devices'], [], [],
+  ]);
+});
+
 test('the plugin list of the UI gives the nice name, the author, the icon, the shield and the numbers', () => {
   const [result] = build([plugin('@scope/homebridge-example', { githubStars: 3, homebridge2ready: 'Supported' })], {
     '@scope/homebridge-example': { n: 'Example', a: 'author', i: 'example-icon', open: [], stars: 50, downloads: 9000, bundleWeek: 20 },
