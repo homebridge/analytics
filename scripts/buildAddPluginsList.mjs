@@ -38,14 +38,9 @@ const VOICE_PLUGINS = new Set([
   'homebridge-g-on-alice',
 ]);
 
-// The other plugins for Alexa and Google Home, which mostly bring their devices to HomeKit. Only the name counts, as many
-// plugins for other devices also mention an assistant in their keywords or description
-const ASSISTANT_DEVICES = /\b(alexa|google home|google assistant|google to homebridge|voicehub)\b/;
-
 function getTypes(name, text) {
   const types = Object.keys(TYPES).filter(type => TYPES[type].test(text));
   if (VOICE_PLUGINS.has(name)) types.push('voice');
-  else if (ASSISTANT_DEVICES.test(name.split('/').at(-1).replaceAll('-', ' '))) types.push('assistant_devices');
   return types;
 }
 

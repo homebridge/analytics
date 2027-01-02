@@ -36,7 +36,7 @@ test('a plugin has only the fields with a value', () => {
   }]);
 });
 
-test('only a plugin that lets an assistant control Homebridge is a voice assistant', () => {
+test('only a plugin that lets an assistant control Homebridge is in the voice category', () => {
   const list = build([
     plugin('homebridge-alexa', { description: 'Control your Homebridge devices with Amazon Alexa.' }),
     plugin('homebridge-gsh', { description: 'Google Smart Home' }),
@@ -45,9 +45,7 @@ test('only a plugin that lets an assistant control Homebridge is a voice assista
     plugin('homebridge-example', { description: 'Also works with Alexa and Google Home', keywords: ['alexa'] }),
     plugin('homebridge-google-nest', { description: 'Nest' }),
   ]);
-  assert.deepEqual(list.map(({ types }) => types?.filter(type => ['voice', 'assistant_devices'].includes(type)) ?? []), [
-    ['voice'], ['voice'], ['assistant_devices'], ['assistant_devices'], [], [],
-  ]);
+  assert.deepEqual(list.map(({ types }) => !!types?.includes('voice')), [true, true, false, false, false, false]);
 });
 
 test('the plugin list of the UI gives the nice name, the author, the icon, the shield and the numbers', () => {
